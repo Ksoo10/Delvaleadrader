@@ -283,6 +283,14 @@
       .btn-agave:hover {
         opacity: 0.92;
       }
+      .btn-danger-ghost {
+        color: var(--accent-danger);
+        background: transparent;
+        border-color: transparent;
+      }
+      .btn-danger-ghost:hover {
+        background: var(--accent-danger-soft);
+      }
       .btn-ghost {
         color: var(--ink-secondary);
         padding: 6px 10px;
@@ -1001,6 +1009,7 @@
           <select class="select" id="batchSelect" style="width: auto; min-width: 210px;">
             <option value="all">All Scan Batches</option>
           </select>
+          <button class="btn btn-danger-ghost btn-sm hidden" id="deleteBatchBtn">Delete Batch</button>
           <button class="btn btn-primary" id="openAddLeadBtn">+ Add Lead</button>
         </div>
       </div>
@@ -1261,6 +1270,32 @@
           pill.className = 'sync-pill';
           lbl.textContent = 'Sheet Not Linked';
         }
+      }
+
+      // ---------- Delete Helpers ----------
+      function deleteLeadById(leadId) {
+        const lead = state.leads.find(l => l.id === leadId);
+        if (!lead) return;
+        if (!confirm(`Delete "${lead.business}" from LeadRadar?`)) return;
+        state.leads = state.leads.filter(l => l.id !== leadId);
+        saveState();
+        renderAll();
+        showToast(`Deleted ${lead.business}.`);
+      }
+
+      function deleteSelectedBatch() {
+        if (selectedBatchId === 'all') return;
+        const batch = state.batches.find(b => b.id === selectedBatchId);
+        const batchName = batch ? batch.label : 'this batch';
+        const count = state.leads.filter(l => l.batchId === selectedBatchId).length;
+        if (!confirm(`Delete "${batchName}" and all ${count} lead(s) in it?`)) return;
+
+        state.leads = state.leads.filter(l => l.batchId !== selectedBatchId);
+        state.batches = state.batches.filter(b => b.id !== selectedBatchId);
+        selectedBatchId = 'all';
+        saveState();
+        renderAll();
+        showToast(`Deleted batch and ${count} lead(s).`);
       }
 
       // ---------- Google Sheet Sync (Apps Script) ----------
@@ -1663,7 +1698,6 @@ Return ONLY a valid JSON array matching this exact schema (no markdown commentar
         }
       }
 
-      // Export 9-column CSV matching Delva Web Design Lead List exactly
       function exportGoogleSheetCsv() {
         const targetLeads = state.leads.filter(l => l.inPipeline || l.group === 'A' || l.group === 'B');
         if (targetLeads.length === 0) {
@@ -1711,7 +1745,6 @@ Return ONLY a valid JSON array matching this exact schema (no markdown commentar
         showToast(`Downloaded ${targetLeads.length} rows formatted for your Google Sheet.`);
       }
 
-      // Full JSON/CSV backup of all fields
       function exportFullCsvBackup() {
         const headers = [
           'business', 'city', 'industry', 'website', 'gbpUrl', 'socialUrl', 'group', 'skipReason',
@@ -1949,11 +1982,13 @@ Return ONLY a valid JSON array matching this exact schema (no markdown commentar
 
       function renderBatchSelect() {
         const sel = document.getElementById('batchSelect');
+        const delBtn = document.getElementById('deleteBatchBtn');
         sel.innerHTML = `<option value="all">All Scan Batches (${state.leads.length})</option>` +
           state.batches.map(b => {
             const count = state.leads.filter(l => l.batchId === b.id).length;
             return `<option value="${b.id}" ${selectedBatchId === b.id ? 'selected' : ''}>${escapeHtml(b.label)} (${count})</option>`;
           }).join('');
+        delBtn.classList.toggle('hidden', selectedBatchId === 'all');
       }
 
       function getFilteredLeads() {
@@ -2063,7 +2098,10 @@ Return ONLY a valid JSON array matching this exact schema (no markdown commentar
               </div>
 
               <div class="lead-footer">
-                <button class="btn btn-secondary btn-sm" data-open-drawer="${l.id}">Edit Opener & Details</button>
+                <div class="flex-wrap">
+                  <button class="btn btn-secondary btn-sm" data-open-drawer="${l.id}">Edit Opener & Details</button>
+                  <button class="btn btn-danger-ghost btn-sm" data-delete-lead="${l.id}" title="Delete lead">Delete</button>
+                </div>
                 ${l.inPipeline
                   ? `<span class="badge badge-b">In Pipeline (${escapeHtml(l.status)})</span>`
                   : `<button class="btn btn-primary btn-sm" data-send-pipe="${l.id}">+ Pipeline</button>`
@@ -2119,6 +2157,7 @@ Return ONLY a valid JSON array matching this exact schema (no markdown commentar
                       ? `<span class="badge badge-b">${escapeHtml(l.status)}</span>`
                       : `<button class="btn btn-primary btn-sm" data-send-pipe="${l.id}">+ Pipe</button>`
                     }
+                    <button class="btn btn-danger-ghost btn-sm" data-delete-lead="${l.id}" title="Delete lead">✕</button>
                   </div>
                 </td>
               </tr>`;
@@ -2211,7 +2250,7 @@ Return ONLY a valid JSON array matching this exact schema (no markdown commentar
               <td>
                 <div class="flex-wrap">
                   <button class="btn btn-primary btn-sm" data-open-drawer="${l.id}">Email & Notes</button>
-                  <button class="btn btn-ghost btn-sm" data-remove-pipe="${l.id}" title="Remove from pipeline">✕</button>
+                  <button class="btn btn-ghost btn-sm" data-remove-pipe="${l.id}" title="Remove from pipeline">Remove</button>
                 </div>
               </td>
             </tr>`;
@@ -2340,7 +2379,7 @@ Return ONLY a valid JSON array matching this exact schema (no markdown commentar
         `;
 
         document.getElementById('drawerFooter').innerHTML = `
-          <button class="btn btn-ghost btn-sm" style="color: var(--accent-danger);" id="drDeleteLeadBtn">Delete Lead</button>
+          <button class="btn btn-danger-ghost btn-sm" id="drDeleteLeadBtn">Delete Lead</button>
           <div class="flex-wrap">
             ${!lead.inPipeline ? `<button class="btn btn-secondary btn-sm" id="drSendPipeBtn">+ Send to Pipeline</button>` : ''}
             <button class="btn btn-primary btn-sm" id="drSaveBtn">Save Changes</button>
@@ -2402,11 +2441,12 @@ Return ONLY a valid JSON array matching this exact schema (no markdown commentar
         }
 
         document.getElementById('drDeleteLeadBtn').onclick = () => {
+          if (!confirm(`Delete "${lead.business}" from LeadRadar?`)) return;
           state.leads = state.leads.filter(item => item.id !== lead.id);
           saveState();
           renderAll();
           closeDrawer();
-          showToast('Lead deleted.');
+          showToast(`Deleted ${lead.business}.`);
         };
 
         openDrawerShell();
@@ -2536,8 +2576,8 @@ Return ONLY a valid JSON array matching this exact schema (no markdown commentar
             <p class="text-sm">Choose a city and industry niche on the <strong>Scan</strong> tab, copy the research prompt, run it in Gemini or Claude, and paste the returned JSON array back into the box.</p>
           </div>
           <div class="card-subtle mb-3">
-            <div class="step-num">3. VERIFY & INSPIRATION</div>
-            <p class="text-sm">Check the box inside any amber <strong>UNVERIFIED</strong> contact badge once confirmed. Use the <strong>☆ Inspire</strong> toggle to bookmark strong websites into your design inspiration filter.</p>
+            <div class="step-num">3. VERIFY, INSPIRE & CLEANUP</div>
+            <p class="text-sm">Check the box inside any amber <strong>UNVERIFIED</strong> contact badge once confirmed, bookmark strong sites with <strong>☆ Inspire</strong>, or click <strong>Delete</strong> on any card/row to remove it.</p>
           </div>
           <div class="card-subtle">
             <div class="step-num">4. PIPELINE & PUSH TO SHEET</div>
@@ -2644,6 +2684,7 @@ Return ONLY a valid JSON array matching this exact schema (no markdown commentar
         renderLeadsView();
       });
 
+      document.getElementById('deleteBatchBtn').addEventListener('click', deleteSelectedBatch);
       document.getElementById('leadsSearchInput').addEventListener('input', renderLeadsView);
       document.getElementById('leadsSortSelect').addEventListener('change', renderLeadsView);
       document.getElementById('openAddLeadBtn').addEventListener('click', openAddLeadDrawer);
@@ -2652,6 +2693,11 @@ Return ONLY a valid JSON array matching this exact schema (no markdown commentar
         const openBtn = e.target.closest('[data-open-drawer]');
         if (openBtn) {
           openLeadDrawer(openBtn.dataset.openDrawer);
+          return;
+        }
+        const delBtn = e.target.closest('[data-delete-lead]');
+        if (delBtn) {
+          deleteLeadById(delBtn.dataset.deleteLead);
           return;
         }
         const pipeBtn = e.target.closest('[data-send-pipe]');
