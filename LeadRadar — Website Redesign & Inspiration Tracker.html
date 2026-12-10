@@ -1,0 +1,3786 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>LeadRadar — Website Redesign & Inspiration Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    @layer reset, tokens, layout, components, utilities;
+
+    /* ==========================================================================
+       1. RESET
+       ========================================================================== */
+    @layer reset {
+      *, *::before, *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html {
+        -webkit-text-size-adjust: 100%;
+        font-family: 'Lora', Georgia, serif;
+        background-color: var(--bg-canvas);
+        color: var(--ink-primary);
+        line-height: 1.55;
+        scroll-behavior: smooth;
+      }
+      body {
+        min-height: 100vh;
+        overflow-x: hidden;
+      }
+      button, input, select, textarea {
+        font: inherit;
+        color: inherit;
+      }
+      button {
+        cursor: pointer;
+        border: none;
+        background: none;
+        touch-action: manipulation;
+      }
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+      :focus-visible {
+        outline: 2px solid var(--accent-copal);
+        outline-offset: 2px;
+      }
+    }
+
+    /* ==========================================================================
+       2. DESIGN TOKENS (Copal & Calavera + Poppins & Lora)
+       ========================================================================== */
+    @layer tokens {
+      :root {
+        /* Surfaces */
+        --bg-canvas: #FAF6F0;
+        --bg-surface: #FFFFFF;
+        --bg-subtle: #F7F1E7;
+        --bg-muted: #EFE6D8;
+
+        /* Ink */
+        --ink-primary: #211A16;
+        --ink-darkest: #181310;
+        --ink-secondary: #5C4E44;
+        --ink-muted: #847468;
+
+        /* Accents */
+        --accent-copal: #D95B26;
+        --accent-copal-hover: #BF4B1B;
+        --accent-copal-soft: #FCECE4;
+
+        --accent-agave: #1F6E68;
+        --accent-agave-soft: #E3F1EF;
+
+        --accent-gold: #E09F3E;
+        --accent-gold-soft: #FDF3E1;
+
+        --accent-danger: #B93829;
+        --accent-danger-soft: #FBE9E7;
+
+        /* Borders */
+        --border-sand: #E7DFD3;
+        --border-strong: #D3C6B4;
+
+        /* Typography */
+        --font-heading: 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
+        --font-body: 'Lora', Georgia, serif;
+
+        /* 4px / 8px Spacing Scale */
+        --sp-1: 4px;
+        --sp-2: 8px;
+        --sp-3: 12px;
+        --sp-4: 16px;
+        --sp-5: 20px;
+        --sp-6: 24px;
+        --sp-8: 32px;
+
+        --radius-sm: 6px;
+        --radius-md: 10px;
+        --radius-lg: 14px;
+        --radius-pill: 999px;
+
+        --shadow-sm: 0 1px 2px rgba(33, 26, 22, 0.05);
+        --shadow-md: 0 6px 20px rgba(33, 26, 22, 0.08);
+        --shadow-drawer: -8px 0 32px rgba(24, 19, 16, 0.16);
+
+        --sidebar-w: 248px;
+        --bottom-bar-h: 64px;
+      }
+    }
+
+    /* ==========================================================================
+       3. RESPONSIVE DASHBOARD SHELL LAYOUT
+       ========================================================================== */
+    @layer layout {
+      .app-shell {
+        display: flex;
+        min-height: 100vh;
+      }
+
+      /* Desktop Left Navigation Rail (>= 960px) */
+      .sidebar-rail {
+        display: none;
+      }
+
+      @media (min-width: 960px) {
+        .sidebar-rail {
+          position: fixed;
+          top: 0;
+          left: 0;
+          bottom: 0;
+          width: var(--sidebar-w);
+          background: var(--bg-surface);
+          border-right: 1px solid var(--border-sand);
+          display: flex;
+          flex-direction: column;
+          justify-content: space-between;
+          padding: var(--sp-5) var(--sp-4);
+          z-index: 35;
+        }
+      }
+
+      .sidebar-brand {
+        display: flex;
+        align-items: center;
+        gap: var(--sp-3);
+        padding: 0 var(--sp-2) var(--sp-5);
+        border-bottom: 1px solid var(--border-sand);
+      }
+      .brand-mark {
+        width: 34px;
+        height: 34px;
+        border-radius: var(--radius-sm);
+        background: var(--accent-copal);
+        color: #FFFFFF;
+        font-family: var(--font-heading);
+        font-weight: 700;
+        font-size: 14px;
+        display: grid;
+        place-items: center;
+        letter-spacing: -0.02em;
+        flex-shrink: 0;
+      }
+      .brand-title {
+        font-family: var(--font-heading);
+        font-weight: 700;
+        font-size: 16px;
+        color: var(--ink-darkest);
+        letter-spacing: -0.015em;
+        line-height: 1.2;
+      }
+      .brand-sub {
+        font-family: var(--font-heading);
+        font-size: 11px;
+        color: var(--ink-muted);
+      }
+
+      .sidebar-nav {
+        display: flex;
+        flex-direction: column;
+        gap: var(--sp-1);
+        margin-top: var(--sp-4);
+      }
+      .rail-btn {
+        font-family: var(--font-heading);
+        font-size: 13px;
+        font-weight: 500;
+        padding: 10px 12px;
+        border-radius: var(--radius-sm);
+        color: var(--ink-secondary);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--sp-2);
+        transition: all 0.15s ease;
+        text-align: left;
+      }
+      .rail-btn:hover {
+        background: var(--bg-subtle);
+        color: var(--ink-darkest);
+      }
+      .rail-btn.active {
+        background: var(--ink-darkest);
+        color: #FFFFFF;
+        font-weight: 600;
+      }
+      .rail-btn-left {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .nav-count {
+        font-size: 11px;
+        padding: 1px 7px;
+        border-radius: var(--radius-pill);
+        background: rgba(255, 255, 255, 0.18);
+      }
+      .rail-btn:not(.active) .nav-count {
+        background: var(--bg-muted);
+        color: var(--ink-secondary);
+      }
+
+      .sidebar-footer {
+        display: flex;
+        flex-direction: column;
+        gap: var(--sp-3);
+        padding-top: var(--sp-4);
+        border-top: 1px solid var(--border-sand);
+      }
+
+      /* Main Content Area */
+      .content-shell {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+      }
+      @media (min-width: 960px) {
+        .content-shell {
+          margin-left: var(--sidebar-w);
+        }
+      }
+
+      /* Mobile & Tablet Top Header (< 960px) */
+      .mobile-topbar {
+        position: sticky;
+        top: 0;
+        z-index: 30;
+        background: rgba(250, 246, 240, 0.94);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid var(--border-sand);
+        padding: var(--sp-3) var(--sp-4);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--sp-2);
+      }
+      @media (min-width: 960px) {
+        .mobile-topbar {
+          display: none;
+        }
+      }
+
+      /* Mobile Fixed Bottom Tab Bar (< 960px) */
+      .mobile-bottombar {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 35;
+        background: var(--bg-surface);
+        border-top: 1px solid var(--border-sand);
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        padding: 4px 4px calc(4px + env(safe-area-inset-bottom, 0px));
+        box-shadow: 0 -4px 16px rgba(24, 19, 16, 0.06);
+      }
+      @media (min-width: 960px) {
+        .mobile-bottombar {
+          display: none;
+        }
+      }
+      .bottom-tab {
+        font-family: var(--font-heading);
+        font-size: 11px;
+        font-weight: 500;
+        color: var(--ink-muted);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        min-height: 48px;
+        border-radius: var(--radius-sm);
+        position: relative;
+        transition: color 0.15s ease;
+      }
+      .bottom-tab.active {
+        color: var(--accent-copal);
+        font-weight: 700;
+      }
+      .bottom-badge {
+        position: absolute;
+        top: 3px;
+        right: calc(50% - 18px);
+        font-size: 9px;
+        font-weight: 700;
+        background: var(--ink-darkest);
+        color: #FFFFFF;
+        padding: 0 5px;
+        border-radius: var(--radius-pill);
+        line-height: 1.4;
+      }
+      .bottom-tab.active .bottom-badge {
+        background: var(--accent-copal);
+      }
+
+      .main-container {
+        width: 100%;
+        max-width: 1240px;
+        margin: 0 auto;
+        padding: var(--sp-4) var(--sp-4) calc(var(--bottom-bar-h) + 28px);
+      }
+      @media (min-width: 960px) {
+        .main-container {
+          padding: var(--sp-6) var(--sp-6) 72px;
+        }
+      }
+
+      .view-section {
+        display: none;
+      }
+      .view-section.active {
+        display: block;
+      }
+
+      .grid-2 {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: var(--sp-4);
+      }
+      @media (min-width: 860px) {
+        .grid-2 {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+    }
+
+    /* ==========================================================================
+       4. COMPONENTS
+       ========================================================================== */
+    @layer components {
+      h1, h2, h3, h4, .heading {
+        font-family: var(--font-heading);
+        color: var(--ink-darkest);
+        letter-spacing: -0.015em;
+      }
+
+      .page-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: var(--sp-3);
+        margin-bottom: var(--sp-5);
+      }
+      .page-title {
+        font-size: 20px;
+        font-weight: 700;
+      }
+      @media (min-width: 760px) {
+        .page-title {
+          font-size: 23px;
+        }
+      }
+      .page-subtitle {
+        font-size: 13.5px;
+        color: var(--ink-secondary);
+        margin-top: 2px;
+      }
+
+      .card {
+        background: var(--bg-surface);
+        border: 1px solid var(--border-sand);
+        border-radius: var(--radius-lg);
+        padding: var(--sp-4);
+        box-shadow: var(--shadow-sm);
+      }
+      @media (min-width: 760px) {
+        .card {
+          padding: var(--sp-5);
+        }
+      }
+      .card-subtle {
+        background: var(--bg-subtle);
+        border: 1px solid var(--border-sand);
+        border-radius: var(--radius-md);
+        padding: var(--sp-4);
+      }
+
+      /* Buttons */
+      .btn {
+        font-family: var(--font-heading);
+        font-size: 13px;
+        font-weight: 600;
+        padding: 9px 14px;
+        border-radius: var(--radius-sm);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        transition: all 0.15s ease;
+        border: 1px solid transparent;
+        white-space: nowrap;
+        min-height: 38px;
+      }
+      .btn:active {
+        transform: translateY(1px);
+      }
+      .btn-primary {
+        background: var(--accent-copal);
+        color: #FFFFFF;
+      }
+      .btn-primary:hover {
+        background: var(--accent-copal-hover);
+      }
+      .btn-secondary {
+        background: var(--bg-surface);
+        border-color: var(--border-strong);
+        color: var(--ink-primary);
+      }
+      .btn-secondary:hover {
+        background: var(--bg-subtle);
+      }
+      .btn-agave {
+        background: var(--accent-agave);
+        color: #FFFFFF;
+      }
+      .btn-agave:hover {
+        opacity: 0.92;
+      }
+      .btn-danger {
+        background: var(--accent-danger);
+        color: #FFFFFF;
+      }
+      .btn-danger:hover {
+        opacity: 0.92;
+      }
+      .btn-danger-ghost {
+        color: var(--accent-danger);
+        background: transparent;
+        border-color: transparent;
+      }
+      .btn-danger-ghost:hover {
+        background: var(--accent-danger-soft);
+      }
+      .btn-ghost {
+        color: var(--ink-secondary);
+        padding: 6px 10px;
+      }
+      .btn-ghost:hover {
+        background: var(--bg-muted);
+        color: var(--ink-darkest);
+      }
+      .btn-sm {
+        font-size: 12px;
+        padding: 6px 10px;
+        min-height: 32px;
+      }
+
+      /* Progress Bar */
+      .goal-track {
+        width: 100%;
+        height: 7px;
+        background: var(--bg-muted);
+        border-radius: var(--radius-pill);
+        overflow: hidden;
+      }
+      .goal-fill {
+        height: 100%;
+        background: var(--accent-copal);
+        border-radius: var(--radius-pill);
+        transition: width 0.25s ease;
+      }
+      .goal-fill.done {
+        background: var(--accent-agave);
+      }
+
+      /* Bulk Selection Bar */
+      .bulk-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--sp-3);
+        background: var(--ink-darkest);
+        color: #FFFFFF;
+        border-radius: var(--radius-md);
+        padding: var(--sp-3) var(--sp-4);
+        margin-bottom: var(--sp-4);
+        box-shadow: var(--shadow-md);
+      }
+      .bulk-bar .btn-ghost {
+        color: rgba(255, 255, 255, 0.84);
+      }
+      .bulk-bar .btn-ghost:hover {
+        background: rgba(255, 255, 255, 0.14);
+        color: #FFFFFF;
+      }
+      .bulk-checkbox {
+        width: 18px;
+        height: 18px;
+        accent-color: var(--accent-copal);
+        cursor: pointer;
+        flex-shrink: 0;
+        margin-top: 2px;
+      }
+
+      /* Sync Pill */
+      .sync-pill {
+        font-family: var(--font-heading);
+        font-size: 11px;
+        font-weight: 600;
+        padding: 5px 10px;
+        border-radius: var(--radius-pill);
+        border: 1px solid var(--border-sand);
+        background: var(--bg-surface);
+        color: var(--ink-secondary);
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 30px;
+      }
+      .sync-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--ink-muted);
+        flex-shrink: 0;
+      }
+      .sync-pill.synced {
+        background: var(--accent-agave-soft);
+        border-color: rgba(31, 110, 104, 0.25);
+        color: var(--accent-agave);
+      }
+      .sync-pill.synced .sync-dot {
+        background: var(--accent-agave);
+      }
+      .sync-pill.syncing {
+        background: var(--accent-gold-soft);
+        color: #8A5A12;
+      }
+      .sync-pill.syncing .sync-dot {
+        background: var(--accent-gold);
+      }
+      .sync-pill.error {
+        background: var(--accent-danger-soft);
+        color: var(--accent-danger);
+      }
+      .sync-pill.error .sync-dot {
+        background: var(--accent-danger);
+      }
+
+      /* Inputs */
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        margin-bottom: var(--sp-3);
+      }
+      .field label {
+        font-family: var(--font-heading);
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--ink-secondary);
+      }
+      .input, .select, .textarea {
+        width: 100%;
+        background: var(--bg-surface);
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-sm);
+        padding: 9px 12px;
+        font-size: 14px;
+        color: var(--ink-darkest);
+        transition: border-color 0.15s ease;
+      }
+      .input:focus, .select:focus, .textarea:focus {
+        outline: none;
+        border-color: var(--accent-copal);
+      }
+      .textarea {
+        resize: vertical;
+        min-height: 96px;
+        line-height: 1.5;
+      }
+
+      /* Badges */
+      .badge {
+        font-family: var(--font-heading);
+        font-size: 11px;
+        font-weight: 600;
+        padding: 2px 8px;
+        border-radius: var(--radius-pill);
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        white-space: nowrap;
+      }
+      .badge-a {
+        background: var(--accent-copal-soft);
+        color: var(--accent-copal-hover);
+      }
+      .badge-b {
+        background: var(--accent-agave-soft);
+        color: var(--accent-agave);
+      }
+      .badge-inspiration {
+        background: var(--accent-gold-soft);
+        color: #8A5A12;
+      }
+      .badge-skip {
+        background: var(--bg-muted);
+        color: var(--ink-secondary);
+      }
+      .badge-dup {
+        background: var(--accent-danger-soft);
+        color: var(--accent-danger);
+      }
+      .badge-best {
+        background: var(--ink-darkest);
+        color: #FFFFFF;
+      }
+      .badge-sheet {
+        background: var(--accent-agave-soft);
+        color: var(--accent-agave);
+      }
+
+      .unverified-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: var(--accent-gold-soft);
+        border: 1px solid rgba(224, 159, 62, 0.45);
+        color: #7A4E0B;
+        padding: 3px 8px;
+        border-radius: var(--radius-sm);
+        font-size: 12px;
+        cursor: pointer;
+      }
+      .unverified-chip input[type="checkbox"] {
+        accent-color: var(--accent-agave);
+        width: 15px;
+        height: 15px;
+        cursor: pointer;
+      }
+
+      /* Horizontal Scrollable Filter Bar on Mobile */
+      .toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--sp-3);
+        margin-bottom: var(--sp-4);
+        background: var(--bg-surface);
+        border: 1px solid var(--border-sand);
+        border-radius: var(--radius-md);
+        padding: var(--sp-3);
+      }
+      .toolbar-group {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--sp-2);
+        max-width: 100%;
+      }
+      .scroll-strip {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        max-width: 100%;
+        padding-bottom: 2px;
+      }
+      .scroll-strip::-webkit-scrollbar {
+        display: none;
+      }
+
+      .seg-control {
+        display: inline-flex;
+        background: var(--bg-subtle);
+        border: 1px solid var(--border-sand);
+        border-radius: var(--radius-sm);
+        padding: 2px;
+        flex-shrink: 0;
+      }
+      .seg-btn {
+        font-family: var(--font-heading);
+        font-size: 12px;
+        font-weight: 500;
+        padding: 6px 11px;
+        border-radius: 4px;
+        color: var(--ink-secondary);
+        white-space: nowrap;
+      }
+      .seg-btn.active {
+        background: var(--bg-surface);
+        color: var(--ink-darkest);
+        font-weight: 600;
+        box-shadow: var(--shadow-sm);
+      }
+      .search-input {
+        min-width: 200px;
+        flex: 1;
+        padding: 7px 12px;
+        font-size: 13px;
+      }
+
+      /* Leads Grid & Cards */
+      .leads-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: var(--sp-4);
+      }
+      @media (min-width: 720px) {
+        .leads-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+      @media (min-width: 1180px) {
+        .leads-grid {
+          grid-template-columns: repeat(3, 1fr);
+        }
+      }
+
+      .lead-card {
+        background: var(--bg-surface);
+        border: 1px solid var(--border-sand);
+        border-radius: var(--radius-lg);
+        padding: var(--sp-4);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: var(--sp-3);
+        box-shadow: var(--shadow-sm);
+        transition: border-color 0.15s ease, background-color 0.15s ease;
+      }
+      .lead-card:hover {
+        border-color: var(--border-strong);
+      }
+      .lead-card.is-best {
+        border-left: 4px solid var(--accent-copal);
+      }
+      .lead-card.is-overdue {
+        border-left: 4px solid var(--accent-danger);
+      }
+      .lead-card.is-selected {
+        border-color: var(--accent-copal);
+        background: #FFFBF8;
+      }
+      .lead-card-top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: var(--sp-2);
+      }
+      .lead-title-row {
+        display: flex;
+        align-items: flex-start;
+        gap: var(--sp-2);
+      }
+      .lead-name {
+        font-family: var(--font-heading);
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--ink-darkest);
+        line-height: 1.3;
+      }
+      .lead-meta {
+        font-size: 12px;
+        color: var(--ink-secondary);
+        margin-top: 2px;
+      }
+      .lead-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .link-pill {
+        font-family: var(--font-heading);
+        font-size: 11px;
+        font-weight: 600;
+        padding: 4px 10px;
+        border-radius: var(--radius-pill);
+        background: var(--bg-subtle);
+        border: 1px solid var(--border-sand);
+        color: var(--ink-primary);
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+      }
+      .link-pill:hover {
+        border-color: var(--accent-copal);
+        color: var(--accent-copal);
+      }
+      .audit-box {
+        background: var(--bg-subtle);
+        border-radius: var(--radius-sm);
+        padding: var(--sp-3);
+        font-size: 13px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .audit-label {
+        font-family: var(--font-heading);
+        font-size: 10px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--ink-muted);
+      }
+      .lead-footer {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--sp-2);
+        padding-top: var(--sp-2);
+        border-top: 1px solid var(--border-sand);
+      }
+
+      /* Desktop Data Table */
+      .table-wrap {
+        width: 100%;
+        overflow-x: auto;
+        background: var(--bg-surface);
+        border: 1px solid var(--border-sand);
+        border-radius: var(--radius-lg);
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+        text-align: left;
+      }
+      th {
+        font-family: var(--font-heading);
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--ink-secondary);
+        background: var(--bg-subtle);
+        padding: 10px 12px;
+        border-bottom: 1px solid var(--border-sand);
+        white-space: nowrap;
+      }
+      td {
+        padding: 10px 12px;
+        border-bottom: 1px solid var(--border-sand);
+        vertical-align: top;
+      }
+      tr:last-child td {
+        border-bottom: none;
+      }
+      tr.is-selected {
+        background: #FFFBF8;
+      }
+      tr.is-best td:nth-child(2) {
+        border-left: 3px solid var(--accent-copal);
+      }
+      .clamp-2 {
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        max-width: 240px;
+      }
+
+      /* Dashboard & Pipeline KPI Strip */
+      .kpi-strip {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: var(--sp-3);
+        margin-bottom: var(--sp-5);
+      }
+      @media (min-width: 760px) {
+        .kpi-strip {
+          grid-template-columns: repeat(4, 1fr);
+        }
+      }
+      .kpi-card {
+        background: var(--bg-surface);
+        border: 1px solid var(--border-sand);
+        border-radius: var(--radius-md);
+        padding: var(--sp-4);
+        box-shadow: var(--shadow-sm);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 6px;
+      }
+      .kpi-label {
+        font-family: var(--font-heading);
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--ink-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+      }
+      .kpi-val {
+        font-family: var(--font-heading);
+        font-size: 21px;
+        font-weight: 700;
+        color: var(--ink-darkest);
+        line-height: 1.2;
+      }
+      .kpi-sub {
+        font-size: 12px;
+        color: var(--ink-secondary);
+      }
+      .overdue-badge {
+        background: var(--accent-danger-soft);
+        color: var(--accent-danger);
+        font-family: var(--font-heading);
+        font-size: 11px;
+        font-weight: 700;
+        padding: 2px 7px;
+        border-radius: var(--radius-sm);
+      }
+
+      /* Dashboard Feed List */
+      .dash-item {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--sp-2);
+        padding: var(--sp-3);
+        background: var(--bg-subtle);
+        border: 1px solid var(--border-sand);
+        border-radius: var(--radius-md);
+        transition: border-color 0.15s ease;
+      }
+      .dash-item:hover {
+        border-color: var(--border-strong);
+      }
+
+      /* Slide-Over Right Drawer / Mobile Bottom Sheet */
+      .drawer-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(24, 19, 16, 0.42);
+        backdrop-filter: blur(2px);
+        z-index: 50;
+        display: none;
+      }
+      .drawer-backdrop.open {
+        display: block;
+      }
+      .drawer {
+        position: fixed;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        width: 100%;
+        max-width: 520px;
+        background: var(--bg-surface);
+        box-shadow: var(--shadow-drawer);
+        z-index: 60;
+        display: flex;
+        flex-direction: column;
+        transform: translateX(100%);
+        transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      .drawer.open {
+        transform: translateX(0);
+      }
+      .drawer-header {
+        padding: var(--sp-4) var(--sp-5);
+        border-bottom: 1px solid var(--border-sand);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--sp-3);
+        background: var(--bg-subtle);
+      }
+      .drawer-body {
+        padding: var(--sp-5);
+        overflow-y: auto;
+        flex: 1;
+      }
+      .drawer-footer {
+        padding: var(--sp-3) var(--sp-5) calc(var(--sp-3) + env(safe-area-inset-bottom, 0px));
+        border-top: 1px solid var(--border-sand);
+        background: var(--bg-subtle);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--sp-2);
+      }
+
+      /* Toast */
+      .toast {
+        position: fixed;
+        bottom: calc(var(--bottom-bar-h) + 14px);
+        left: 50%;
+        transform: translateX(-50%) translateY(20px);
+        background: var(--ink-darkest);
+        color: #FFFFFF;
+        font-family: var(--font-heading);
+        font-size: 13px;
+        font-weight: 500;
+        padding: 10px 18px;
+        border-radius: var(--radius-pill);
+        box-shadow: var(--shadow-md);
+        opacity: 0;
+        pointer-events: none;
+        transition: all 0.2s ease;
+        z-index: 100;
+        max-width: 92vw;
+        text-align: center;
+      }
+      @media (min-width: 960px) {
+        .toast {
+          bottom: 24px;
+        }
+      }
+      .toast.show {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+      }
+
+      .steps-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: var(--sp-3);
+        margin-top: var(--sp-3);
+      }
+      @media (min-width: 760px) {
+        .steps-grid {
+          grid-template-columns: repeat(4, 1fr);
+        }
+      }
+      .step-item {
+        background: var(--bg-surface);
+        border: 1px solid var(--border-sand);
+        border-radius: var(--radius-md);
+        padding: var(--sp-3);
+      }
+      .step-num {
+        font-family: var(--font-heading);
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--accent-copal);
+        margin-bottom: 4px;
+      }
+      .word-counter {
+        font-family: var(--font-heading);
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--accent-agave);
+      }
+      .word-counter.over {
+        color: var(--accent-danger);
+      }
+    }
+
+    /* ==========================================================================
+       5. UTILITIES
+       ========================================================================== */
+    @layer utilities {
+      .flex-between {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--sp-2);
+      }
+      .flex-wrap {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--sp-2);
+      }
+      .mt-2 { margin-top: var(--sp-2); }
+      .mt-3 { margin-top: var(--sp-3); }
+      .mt-4 { margin-top: var(--sp-4); }
+      .mb-2 { margin-bottom: var(--sp-2); }
+      .mb-3 { margin-bottom: var(--sp-3); }
+      .mb-4 { margin-bottom: var(--sp-4); }
+      .text-sm { font-size: 13px; }
+      .text-xs { font-size: 12px; }
+      .text-muted { color: var(--ink-secondary); }
+      .hidden { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-shell">
+    <!-- ==================== DESKTOP LEFT NAVIGATION RAIL ==================== -->
+    <aside class="sidebar-rail" aria-label="Primary Sidebar">
+      <div>
+        <div class="sidebar-brand">
+          <div class="brand-mark">LR</div>
+          <div>
+            <div class="brand-title">LeadRadar</div>
+            <div class="brand-sub">Delva Web Design</div>
+          </div>
+        </div>
+
+        <nav class="sidebar-nav" aria-label="Dashboard Sections">
+          <button class="rail-btn active" data-view="dashboard">
+            <span class="rail-btn-left">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+              Dashboard
+            </span>
+          </button>
+
+          <button class="rail-btn" data-view="scan">
+            <span class="rail-btn-left">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+              Scan &amp; Import
+            </span>
+          </button>
+
+          <button class="rail-btn" data-view="leads">
+            <span class="rail-btn-left">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+              Leads
+            </span>
+            <span class="nav-count" id="railLeadsCount">0</span>
+          </button>
+
+          <button class="rail-btn" data-view="pipeline">
+            <span class="rail-btn-left">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+              Pipeline
+            </span>
+            <span class="nav-count" id="railPipeCount">0</span>
+          </button>
+
+          <button class="rail-btn" data-view="settings">
+            <span class="rail-btn-left">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+              Settings
+            </span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="card-subtle" style="padding: 12px;">
+          <div class="flex-between mb-2">
+            <span class="audit-label">Daily Goal</span>
+            <span class="text-xs font-semibold" style="font-family: var(--font-heading);" id="railDailyLabel">0 / 5</span>
+          </div>
+          <div class="goal-track">
+            <div class="goal-fill" id="railDailyFill" style="width: 0%;"></div>
+          </div>
+          <button class="btn btn-secondary btn-sm mt-2" style="width: 100%;" id="railLogSentBtn">+1 Email Sent</button>
+        </div>
+
+        <button class="sync-pill" id="railSheetStatus" style="width: 100%; justify-content: center;" title="Push new Pipeline leads to Google Sheet or open Settings">
+          <span class="sync-dot"></span>
+          <span id="railSheetLabel">Sheet Not Linked</span>
+        </button>
+
+        <button class="btn btn-ghost btn-sm" style="width: 100%;" id="railOpenGuideBtn">? Quick Guide</button>
+      </div>
+    </aside>
+
+    <!-- ==================== CONTENT SHELL ==================== -->
+    <div class="content-shell">
+      <!-- Mobile & Tablet Compact Top Bar -->
+      <header class="mobile-topbar">
+        <div class="brand">
+          <div class="brand-mark">LR</div>
+          <div class="brand-title" id="mobileHeaderTitle">Dashboard</div>
+        </div>
+
+        <div class="header-actions">
+          <button class="sync-pill" id="mobileSheetStatus" title="Google Sheet Status">
+            <span class="sync-dot"></span>
+            <span id="mobileSheetLabel">Sheet</span>
+          </button>
+          <button class="btn btn-ghost btn-sm" id="mobileOpenGuideBtn" aria-label="Quick Guide">? Guide</button>
+        </div>
+      </header>
+
+      <main class="main-container">
+
+        <!-- ==================== VIEW 0: DASHBOARD COMMAND CENTER ==================== -->
+        <section id="view-dashboard" class="view-section active">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Command Center</h1>
+              <p class="page-subtitle">Daily prospecting overview, priority redesign targets, and scan batches.</p>
+            </div>
+            <div class="flex-wrap">
+              <button class="btn btn-primary btn-sm" data-jump-view="scan">+ New City Scan</button>
+              <button class="btn btn-secondary btn-sm" id="dashExportSheetCsvBtn">Export Sheet CSV</button>
+            </div>
+          </div>
+
+          <!-- 4-Card KPI Metric Strip -->
+          <div class="kpi-strip">
+            <div class="kpi-card">
+              <div class="kpi-label">Total Audited</div>
+              <div class="kpi-val" id="dashKpiTotal">0</div>
+              <div class="kpi-sub" id="dashKpiGroupSplit">0 Group A · 0 Group B</div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="flex-between">
+                <span class="kpi-label">Daily Goal</span>
+                <button class="btn btn-primary btn-sm" style="padding: 2px 8px; min-height: 24px; font-size: 11px;" id="dashLogSentBtn">+1 Sent</button>
+              </div>
+              <div class="kpi-val" id="dashKpiDaily">0 / 5</div>
+              <div class="goal-track">
+                <div class="goal-fill" id="dashDailyFill" style="width: 0%;"></div>
+              </div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-label">Active Pipeline</div>
+              <div class="kpi-val" id="dashKpiOpenVal">$0</div>
+              <div class="kpi-sub" id="dashKpiPipeCount">0 active prospects</div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="flex-between">
+                <span class="kpi-label">Won Revenue</span>
+                <span class="overdue-badge hidden" id="dashOverdueBadge">0 Overdue</span>
+              </div>
+              <div class="kpi-val" style="color: var(--accent-agave);" id="dashKpiWonVal">$0</div>
+              <div class="kpi-sub" id="dashKpiInspCount">0 inspiration sites saved</div>
+            </div>
+          </div>
+
+          <!-- Two-Column Command Feed -->
+          <div class="grid-2">
+            <!-- Left: Priority Best 6 & Overdue Follow-Ups -->
+            <div class="card">
+              <div class="flex-between mb-3">
+                <div>
+                  <h2 style="font-size: 16px;">Priority Targets &amp; Follow-Ups</h2>
+                  <p class="text-xs text-muted">Overdue pipeline tasks and top Best 6 redesign prospects.</p>
+                </div>
+                <button class="btn btn-ghost btn-sm" data-jump-view="leads">All Leads &rarr;</button>
+              </div>
+              <div id="dashPriorityList" style="display: flex; flex-direction: column; gap: 10px;"></div>
+            </div>
+
+            <!-- Right: Recent Scan Batches -->
+            <div class="card">
+              <div class="flex-between mb-3">
+                <div>
+                  <h2 style="font-size: 16px;">Recent Scan Batches</h2>
+                  <p class="text-xs text-muted">Tap any scan batch to filter and review its leads.</p>
+                </div>
+                <button class="btn btn-ghost btn-sm" data-jump-view="scan">Scan &rarr;</button>
+              </div>
+              <div id="dashBatchesList" style="display: flex; flex-direction: column; gap: 10px;"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 1: SCAN & IMPORT ==================== -->
+        <section id="view-scan" class="view-section">
+          <div id="quickGuideCard" class="card-subtle mb-4">
+            <div class="flex-between">
+              <div>
+                <h3 style="font-size: 15px;">How LeadRadar Works</h3>
+                <p class="text-xs text-muted">Four quick steps from local search to your Delva Web Design Lead List Google Sheet.</p>
+              </div>
+              <button class="btn btn-ghost btn-sm" id="hideGuideBtn">Hide Guide</button>
+            </div>
+            <div class="steps-grid">
+              <div class="step-item">
+                <div class="step-num">STEP 1 · SETTINGS</div>
+                <p class="text-xs">Add your sender info (or keep placeholders). Optionally paste your Apps Script Web App URL for 1-click Google Sheet sync.</p>
+              </div>
+              <div class="step-item">
+                <div class="step-num">STEP 2 · RESEARCH PROMPT</div>
+                <p class="text-xs">Pick a city and niche below, copy the prompt, and paste it into Claude or Gemini.</p>
+              </div>
+              <div class="step-item">
+                <div class="step-num">STEP 3 · IMPORT &amp; VERIFY</div>
+                <p class="text-xs">Paste the returned JSON array back here. Confirm unverified contacts and bookmark great sites for inspiration.</p>
+              </div>
+              <div class="step-item">
+                <div class="step-num">STEP 4 · PIPELINE &amp; SHEET</div>
+                <p class="text-xs">Move prospects to Pipeline, copy subjects and openers, and push or export CSV rows directly into your Google Sheet.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Scan &amp; Lead Import</h1>
+              <p class="page-subtitle">Generate a 7-point local website audit prompt or paste results back as JSON.</p>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <!-- Left: Prompt Generator -->
+            <div class="card">
+              <div class="flex-between mb-3">
+                <h2 style="font-size: 16px;">1. Build Research Prompt</h2>
+                <div class="seg-control">
+                  <button class="seg-btn active" data-scan-mode="place">By Place (~20)</button>
+                  <button class="seg-btn" data-scan-mode="custom">My Own List</button>
+                </div>
+              </div>
+
+              <div id="scanPlaceFields">
+                <div class="field">
+                  <label for="scanPlaceInput">Target City &amp; State</label>
+                  <input class="input" id="scanPlaceInput" type="text" placeholder="e.g., Newark, DE" />
+                </div>
+
+                <div class="field">
+                  <label for="scanIndustrySelect">Industry / Niche</label>
+                  <select class="select" id="scanIndustrySelect">
+                    <option value="Mixed Independent Local Businesses">Mixed / All Independent Niches (Default)</option>
+                    <optgroup label="Home Services & Trades">
+                      <option value="HVAC & Heating/Cooling">HVAC &amp; Heating/Cooling</option>
+                      <option value="Plumbing & Drain Services">Plumbing &amp; Drain Services</option>
+                      <option value="Electrical Contractors">Electrical Contractors</option>
+                      <option value="Roofing & Siding Contractors">Roofing &amp; Siding Contractors</option>
+                      <option value="Landscaping & Lawn Care">Landscaping &amp; Lawn Care</option>
+                      <option value="Tree Service & Removal">Tree Service &amp; Removal</option>
+                      <option value="Pressure Washing & Exterior Cleaning">Pressure Washing &amp; Exterior Cleaning</option>
+                      <option value="Painting & Drywall Contractors">Painting &amp; Drywall Contractors</option>
+                      <option value="Garage Door Repair & Installation">Garage Door Repair &amp; Installation</option>
+                      <option value="Junk Removal & Hauling">Junk Removal &amp; Hauling</option>
+                      <option value="Moving & Storage Companies">Moving &amp; Storage Companies</option>
+                      <option value="Pest Control Services">Pest Control Services</option>
+                    </optgroup>
+                    <optgroup label="Automotive & Marine">
+                      <option value="Independent Auto Repair & Mechanic Shops">Independent Auto Repair &amp; Mechanic Shops</option>
+                      <option value="Auto Body & Collision Repair">Auto Body &amp; Collision Repair</option>
+                      <option value="Mobile Detailing & Ceramic Coating">Mobile Detailing &amp; Ceramic Coating</option>
+                      <option value="Towing & Roadside Assistance">Towing &amp; Roadside Assistance</option>
+                    </optgroup>
+                    <optgroup label="Health, Wellness & Beauty">
+                      <option value="Independent Dental Practices">Independent Dental Practices</option>
+                      <option value="Chiropractors & Physical Therapy">Chiropractors &amp; Physical Therapy</option>
+                      <option value="Med Spas & Esthetics">Med Spas &amp; Esthetics</option>
+                      <option value="Barbershops & Hair Salons">Barbershops &amp; Hair Salons</option>
+                    </optgroup>
+                    <optgroup label="Legal, Financial & Real Estate">
+                      <option value="Local Law Firms & Solo Attorneys">Local Law Firms &amp; Solo Attorneys</option>
+                      <option value="Independent CPAs & Bookkeepers">Independent CPAs &amp; Bookkeepers</option>
+                      <option value="Home Inspectors">Home Inspectors</option>
+                    </optgroup>
+                    <optgroup label="Food, Hospitality & Local Retail">
+                      <option value="Independent Restaurants & Cafes">Independent Restaurants &amp; Cafes</option>
+                      <option value="Catering & Event Venues">Catering &amp; Event Venues</option>
+                      <option value="Bakeries & Specialty Food Shops">Bakeries &amp; Specialty Food Shops</option>
+                    </optgroup>
+                    <optgroup label="Pet & Specialty Services">
+                      <option value="Dog Grooming & Boarding">Dog Grooming &amp; Boarding</option>
+                      <option value="Independent Veterinarians">Independent Veterinarians</option>
+                    </optgroup>
+                    <option value="__custom__">Custom Industry...</option>
+                  </select>
+                </div>
+
+                <div class="field hidden" id="customIndustryWrap">
+                  <label for="customIndustryInput">Custom Industry Name</label>
+                  <input class="input" id="customIndustryInput" type="text" placeholder="e.g., Pool Builders & Maintenance" />
+                </div>
+              </div>
+
+              <div id="scanCustomListFields" class="hidden">
+                <div class="field">
+                  <label for="customListCityInput">City / Area Context</label>
+                  <input class="input" id="customListCityInput" type="text" placeholder="e.g., Wilmington, DE" />
+                </div>
+                <div class="field">
+                  <label for="customBusinessesTextarea">Paste Business Names or Websites (one per line)</label>
+                  <textarea class="textarea" id="customBusinessesTextarea" placeholder="Joe's Plumbing - joesplumbingde.com&#10;Main Street Auto Care&#10;First State Roofing"></textarea>
+                </div>
+              </div>
+
+              <button class="btn btn-primary" style="width: 100%;" id="copyPromptBtn">
+                Copy Research Prompt to Clipboard
+              </button>
+
+              <div class="card-subtle mt-4">
+                <div class="audit-label mb-2">What the Prompt Checks (7 Criteria)</div>
+                <p class="text-xs text-muted">
+                  1. Local search visibility · 2. Sitemap size &amp; depth · 3. Site age &amp; mobile tech debt · 4. Visitor conversion actions · 5. Reputation &amp; review source · 6. Paid ads to weak pages · 7. Owner, email &amp; phone verification.
+                </p>
+              </div>
+            </div>
+
+            <!-- Right: Paste JSON or CSV -->
+            <div class="card">
+              <h2 style="font-size: 16px;" class="mb-3">2. Paste Results (JSON) or Import CSV</h2>
+              <div class="field">
+                <label for="jsonPasteBox">Paste JSON Array from Chat</label>
+                <textarea class="textarea" id="jsonPasteBox" style="min-height: 185px; font-family: monospace; font-size: 12px;" placeholder='Paste the [ { "business": "...", ... } ] JSON output here...'></textarea>
+              </div>
+              <div class="flex-wrap">
+                <button class="btn btn-primary" id="importJsonBtn">Parse &amp; Import JSON</button>
+                <label class="btn btn-secondary" style="cursor: pointer;">
+                  Import CSV (Sheet or Backup)
+                  <input type="file" id="csvImportInput" accept=".csv" class="hidden" />
+                </label>
+              </div>
+
+              <div id="scanSummaryBox" class="card-subtle mt-4">
+                <div class="flex-between">
+                  <span class="audit-label">Database Overview</span>
+                  <span class="text-xs text-muted" id="totalCheckedBadge">0 total checked</span>
+                </div>
+                <div class="flex-wrap mt-2" id="scanBreakdownPills"></div>
+                <div id="skipReasonsList" class="mt-3 text-xs text-muted"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 2: LEADS ==================== -->
+        <section id="view-leads" class="view-section">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Audited Leads &amp; Inspiration</h1>
+              <p class="page-subtitle">Review redesign prospects, verify contacts, and bookmark standout sites.</p>
+            </div>
+            <div class="flex-wrap">
+              <select class="select" id="batchSelect" style="width: auto; min-width: 200px; max-width: 100%;">
+                <option value="all">All Scan Batches</option>
+              </select>
+              <button class="btn btn-danger-ghost btn-sm hidden" id="deleteBatchBtn">Delete Batch</button>
+              <button class="btn btn-primary btn-sm" id="openAddLeadBtn">+ Add Lead</button>
+            </div>
+          </div>
+
+          <div class="toolbar">
+            <div class="scroll-strip">
+              <div class="seg-control" id="leadFilterPills">
+                <button class="seg-btn active" data-filter="all">All Checked</button>
+                <button class="seg-btn" data-filter="best6">Best 6</button>
+                <button class="seg-btn" data-filter="A">Group A</button>
+                <button class="seg-btn" data-filter="B">Group B</button>
+                <button class="seg-btn" data-filter="inspiration">Inspiration ★</button>
+                <button class="seg-btn" data-filter="Skip">Skips</button>
+              </div>
+              <button class="btn btn-danger-ghost btn-sm hidden" id="deleteFilteredBtn">Delete Filtered (0)</button>
+            </div>
+
+            <div class="toolbar-group" style="flex: 1; justify-content: flex-end;">
+              <input class="input search-input" id="leadsSearchInput" type="search" placeholder="Search business, city, owner..." />
+              <select class="select" id="leadsSortSelect" style="width: auto;">
+                <option value="default">Sort: Default</option>
+                <option value="group">Sort: Group (A → B)</option>
+                <option value="rating">Sort: Highest Rating</option>
+                <option value="status">Sort: Pipeline Status</option>
+              </select>
+              <div class="seg-control" id="layoutToggle">
+                <button class="seg-btn active" data-layout="cards">Cards</button>
+                <button class="seg-btn" data-layout="table">Table</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Contextual Mass Action Bar (Leads) -->
+          <div class="bulk-bar hidden" id="leadsBulkBar">
+            <div class="flex-wrap">
+              <strong class="text-sm" id="leadsSelectedCount">0 selected</strong>
+              <button class="btn btn-ghost btn-sm" id="selectAllVisibleLeadsBtn">Select All Visible</button>
+              <button class="btn btn-ghost btn-sm" id="clearLeadSelectionBtn">Clear</button>
+            </div>
+            <div class="flex-wrap">
+              <button class="btn btn-agave btn-sm" id="bulkSendPipeBtn">+ Send Selected to Pipeline</button>
+              <button class="btn btn-danger btn-sm" id="bulkDeleteLeadsBtn">Delete Selected</button>
+            </div>
+          </div>
+
+          <div id="leadsContainer"></div>
+        </section>
+
+        <!-- ==================== VIEW 3: PIPELINE ==================== -->
+        <section id="view-pipeline" class="view-section">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Outreach Pipeline</h1>
+              <p class="page-subtitle">Track active cold email conversations, follow-up dates, and sync rows to your Google Sheet.</p>
+            </div>
+            <div class="flex-wrap">
+              <button class="btn btn-agave btn-sm" id="pushSheetBtn">Push New to Google Sheet</button>
+              <button class="btn btn-secondary btn-sm" id="exportSheetCsvBtn">Export Sheet CSV</button>
+              <button class="btn btn-secondary btn-sm" id="logSentTodayBtn">+1 Sent Today</button>
+            </div>
+          </div>
+
+          <div class="kpi-strip">
+            <div class="kpi-card">
+              <div class="kpi-label">Daily Outreach Goal</div>
+              <div class="kpi-val" id="kpiDailyGoal">0 / 5</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Active Pipeline</div>
+              <div class="kpi-val" id="kpiActiveCount">0 leads</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Open Deal Value</div>
+              <div class="kpi-val" id="kpiOpenValue">$0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Won Revenue</div>
+              <div class="kpi-val" style="color: var(--accent-agave);" id="kpiWonValue">$0</div>
+            </div>
+          </div>
+
+          <div class="toolbar">
+            <div class="scroll-strip">
+              <div class="seg-control" id="pipeStatusFilter">
+                <button class="seg-btn active" data-pstatus="all">All</button>
+                <button class="seg-btn" data-pstatus="new">New</button>
+                <button class="seg-btn" data-pstatus="emailed">Emailed</button>
+                <button class="seg-btn" data-pstatus="replied">Replied</button>
+                <button class="seg-btn" data-pstatus="won">Won</button>
+              </div>
+              <select class="select" id="pipeGroupFilter" style="width: auto;">
+                <option value="all">All Groups</option>
+                <option value="A">Group A (Outdated)</option>
+                <option value="B">Group B (Invisible)</option>
+                <option value="Inspiration">Inspiration</option>
+              </select>
+            </div>
+            <div class="toolbar-group" style="flex: 1; justify-content: flex-end;">
+              <input class="input search-input" id="pipeSearchInput" type="search" placeholder="Search pipeline..." />
+            </div>
+          </div>
+
+          <!-- Contextual Mass Action Bar (Pipeline) -->
+          <div class="bulk-bar hidden" id="pipeBulkBar">
+            <div class="flex-wrap">
+              <strong class="text-sm" id="pipeSelectedCount">0 selected</strong>
+              <button class="btn btn-ghost btn-sm" id="selectAllVisiblePipeBtn">Select All Visible</button>
+              <button class="btn btn-ghost btn-sm" id="clearPipeSelectionBtn">Clear</button>
+            </div>
+            <div class="flex-wrap">
+              <button class="btn btn-secondary btn-sm" id="bulkRemovePipeBtn">Remove from Pipeline</button>
+              <button class="btn btn-danger btn-sm" id="bulkDeletePipeLeadsBtn">Delete Selected Leads</button>
+            </div>
+          </div>
+
+          <div id="pipelineContainer"></div>
+        </section>
+
+        <!-- ==================== VIEW 4: SETTINGS ==================== -->
+        <section id="view-settings" class="view-section">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Settings &amp; Google Sheet Sync</h1>
+              <p class="page-subtitle">Configure your outreach placeholders and connect your Delva Web Design Lead List spreadsheet.</p>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="flex-between mb-3">
+                <h2 style="font-size: 16px;">Outreach Sender Details</h2>
+                <button class="btn btn-ghost btn-sm" id="fillDelvaBtn">Fill Delva Defaults</button>
+              </div>
+              <p class="text-xs text-muted mb-3">Leave blank to keep [Bracketed Placeholders] in your email openers until you are ready.</p>
+
+              <div class="field">
+                <label for="setYourName">Your Name ({{your_name}})</label>
+                <input class="input" id="setYourName" type="text" placeholder="e.g., Kris" />
+              </div>
+              <div class="field">
+                <label for="setBusinessName">Business / Agency Name ({{business_name}})</label>
+                <input class="input" id="setBusinessName" type="text" placeholder="e.g., Delva Web Design" />
+              </div>
+              <div class="field">
+                <label for="setOfferLine">Offer Line ({{offer_line}})</label>
+                <input class="input" id="setOfferLine" type="text" placeholder="e.g., Happy to send over a quick one page breakdown if you are open to taking a look." />
+              </div>
+              <div class="field">
+                <label for="setSignature">Email Signature ({{signature}})</label>
+                <textarea class="textarea" id="setSignature" style="min-height: 72px;" placeholder="e.g., delvawebdesign.com | Newark, DE"></textarea>
+              </div>
+              <div class="field">
+                <label for="setDailyTarget">Daily Email Outreach Target</label>
+                <input class="input" id="setDailyTarget" type="number" min="1" max="100" value="5" />
+              </div>
+
+              <button class="btn btn-primary" id="saveSettingsBtn">Save Sender Settings</button>
+            </div>
+
+            <div class="card">
+              <h2 style="font-size: 16px;" class="mb-2">Google Sheet Connection (Apps Script)</h2>
+              <p class="text-xs text-muted mb-3">
+                Maps directly to your <strong>Delva Web Design Lead List</strong> 9 columns (<code>Business Name</code>, <code>Main POC Name</code>, <code>Website URL</code>, <code>Google Business Profile</code>, <code>Phone</code>, <code>Industry</code>, <code>Status</code>, <code>Date Sent</code>, <code>Notes / Audit URL</code>).
+              </p>
+
+              <div class="field">
+                <label for="setSheetWebhookUrl">Google Apps Script Web App URL</label>
+                <input class="input" id="setSheetWebhookUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
+              </div>
+              <div class="field">
+                <label for="setSheetSecret">Sync Secret Key</label>
+                <input class="input" id="setSheetSecret" type="text" value="delva-radar-2026" />
+              </div>
+
+              <div class="flex-wrap mt-3">
+                <button class="btn btn-primary btn-sm" id="saveSheetSettingsBtn">Save Sheet Connection</button>
+                <button class="btn btn-agave btn-sm" id="pushSheetSettingsBtn">Push New Pipeline Leads</button>
+                <button class="btn btn-secondary btn-sm" id="pullSheetBtn">Pull Existing Rows from Sheet</button>
+              </div>
+
+              <hr style="border: none; border-top: 1px solid var(--border-sand); margin: var(--sp-5) 0;" />
+
+              <h3 style="font-size: 14px;" class="mb-2">CSV Export &amp; Local Reset</h3>
+              <p class="text-xs text-muted mb-3">Use <strong>Export CSV for Google Sheet</strong> to download a 9-column CSV you can append directly via <em>File → Import</em> in Google Sheets.</p>
+              <div class="flex-wrap">
+                <button class="btn btn-secondary btn-sm" id="exportSheetCsvSettingsBtn">Export CSV for Google Sheet</button>
+                <button class="btn btn-secondary btn-sm" id="exportFullBackupBtn">Export Full App Backup</button>
+                <button class="btn btn-danger-ghost btn-sm" id="clearAllDataBtn">Clear Local Data</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+
+    <!-- ==================== MOBILE FIXED BOTTOM TAB BAR ==================== -->
+    <nav class="mobile-bottombar" aria-label="Mobile Navigation">
+      <button class="bottom-tab active" data-view="dashboard">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+        <span>Home</span>
+      </button>
+
+      <button class="bottom-tab" data-view="scan">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        <span>Scan</span>
+      </button>
+
+      <button class="bottom-tab" data-view="leads">
+        <span class="bottom-badge" id="mobLeadsCount">0</span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle></svg>
+        <span>Leads</span>
+      </button>
+
+      <button class="bottom-tab" data-view="pipeline">
+        <span class="bottom-badge" id="mobPipeCount">0</span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+        <span>Pipeline</span>
+      </button>
+
+      <button class="bottom-tab" data-view="settings">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+        <span>Settings</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Right-Side Slide-Over Drawer -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="drawer" id="leadDrawer" aria-hidden="true">
+    <div class="drawer-header">
+      <div>
+        <h3 id="drawerTitle" style="font-size: 16px;">Lead Details</h3>
+        <p id="drawerSubtitle" class="text-xs text-muted"></p>
+      </div>
+      <button class="btn btn-ghost btn-sm" id="closeDrawerBtn">✕ Close</button>
+    </div>
+
+    <div class="drawer-body" id="drawerBody"></div>
+
+    <div class="drawer-footer" id="drawerFooter"></div>
+  </aside>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = 'leadradar_state_v3';
+
+      const SHARED_DIRECTORY_HOSTS = new Set([
+        'facebook.com', 'm.facebook.com', 'instagram.com', 'linkedin.com',
+        'bbb.org', 'carfax.com', 'birdeye.com', 'yelp.com', 'm.yelp.com',
+        'mapquest.com', 'angi.com', 'homeadvisor.com', 'thumbtack.com',
+        'nextdoor.com', 'yellowpages.com', 'superpages.com', 'chamberofcommerce.com',
+        'google.com', 'maps.google.com', 'g.page', 'bimmershops.com', 'benzshops.com'
+      ]);
+
+      const VIEW_TITLES = {
+        dashboard: 'Dashboard',
+        scan: 'Scan & Import',
+        leads: 'Audited Leads',
+        pipeline: 'Outreach Pipeline',
+        settings: 'Settings'
+      };
+
+      const defaultState = {
+        settings: {
+          yourName: '',
+          businessName: '',
+          offerLine: '',
+          signature: '',
+          dailyTarget: 5,
+          hideGuide: false,
+          sheetWebhookUrl: '',
+          sheetSecret: 'delva-radar-2026'
+        },
+        batches: [],
+        leads: [],
+        dailyLogs: {}
+      };
+
+      let state = loadLocalState();
+      recomputeDuplicates();
+
+      let activeView = 'dashboard';
+      let scanMode = 'place';
+      let leadFilter = 'all';
+      let leadLayout = window.innerWidth >= 860 ? 'table' : 'cards';
+      let selectedBatchId = 'all';
+      let pipeStatusFilter = 'all';
+      let pipeGroupFilter = 'all';
+
+      const selectedLeadIds = new Set();
+      const selectedPipeIds = new Set();
+
+      // ---------- URL & Duplicate Helpers ----------
+      function cleanExternalUrl(raw) {
+        if (!raw) return '';
+        let val = String(raw).trim();
+        if (!val || /^n\/a$/i.test(val) || /^none$/i.test(val) || val === '-' || val === '—') {
+          return '';
+        }
+        if (!/^https?:\/\//i.test(val)) {
+          val = 'https://' + val.replace(/^\/+/, '');
+        }
+        return val;
+      }
+
+      function getDuplicateKey(url) {
+        const cleaned = cleanExternalUrl(url);
+        if (!cleaned) return '';
+        try {
+          const parsed = new URL(cleaned);
+          const host = parsed.hostname.toLowerCase().replace(/^www\./, '');
+          if (!host) return '';
+          if (SHARED_DIRECTORY_HOSTS.has(host)) {
+            const path = parsed.pathname.replace(/\/+$/, '').toLowerCase();
+            return path && path !== '/' ? `${host}${path}` : '';
+          }
+          return host;
+        } catch {
+          return cleaned.toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').split(/[?#]/)[0];
+        }
+      }
+
+      function recomputeDuplicates() {
+        const seenKeys = new Map();
+        const seenNames = new Map();
+        for (let i = state.leads.length - 1; i >= 0; i--) {
+          const l = state.leads[i];
+          l.website = cleanExternalUrl(l.website);
+          l.gbpUrl = cleanExternalUrl(l.gbpUrl);
+          l.socialUrl = cleanExternalUrl(l.socialUrl);
+
+          const key = getDuplicateKey(l.website);
+          const nameKey = `${(l.business || '').trim().toLowerCase()}|${(l.city || '').trim().toLowerCase()}`;
+
+          let isDup = false;
+          if (key) {
+            if (seenKeys.has(key)) isDup = true;
+            else seenKeys.set(key, l.id);
+          } else if (nameKey && nameKey !== '|') {
+            if (seenNames.has(nameKey)) isDup = true;
+            else seenNames.set(nameKey, l.id);
+          }
+          l.isDuplicate = isDup;
+        }
+      }
+
+      // ---------- Persistence ----------
+      function loadLocalState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('leadradar_state_v2');
+          if (!raw) return structuredClone(defaultState);
+          const parsed = JSON.parse(raw);
+          const leads = Array.isArray(parsed.leads) ? parsed.leads.map(l => ({
+            ...l,
+            website: cleanExternalUrl(l.website || l.website_url || l.websiteUrl || l.url),
+            gbpUrl: cleanExternalUrl(l.gbpUrl || l.gbp_url || l.googleBusinessProfile || l.google_business_profile || l.mapsUrl || l.maps_url),
+            socialUrl: cleanExternalUrl(l.socialUrl || l.social_url),
+            owner: typeof l.owner === 'object' && l.owner !== null ? l.owner : { value: String(l.owner || 'Owner'), unverified: true },
+            email: typeof l.email === 'object' && l.email !== null ? l.email : { value: String(l.email || ''), unverified: true },
+            phone: typeof l.phone === 'object' && l.phone !== null ? l.phone : { value: String(l.phone || ''), unverified: true },
+            syncedToSheet: Boolean(l.syncedToSheet)
+          })) : [];
+          return {
+            settings: { ...defaultState.settings, ...(parsed.settings || {}) },
+            batches: Array.isArray(parsed.batches) ? parsed.batches : [],
+            leads,
+            dailyLogs: parsed.dailyLogs || {}
+          };
+        } catch {
+          return structuredClone(defaultState);
+        }
+      }
+
+      function saveState() {
+        recomputeDuplicates();
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch {
+          showToast('Warning: Browser storage full or disabled.');
+        }
+        pruneSelections();
+        updateNavCounts();
+        updateHeaderSheetStatus();
+      }
+
+      function pruneSelections() {
+        const validIds = new Set(state.leads.map(l => l.id));
+        const pipeIds = new Set(state.leads.filter(l => l.inPipeline).map(l => l.id));
+        for (const id of selectedLeadIds) {
+          if (!validIds.has(id)) selectedLeadIds.delete(id);
+        }
+        for (const id of selectedPipeIds) {
+          if (!pipeIds.has(id)) selectedPipeIds.delete(id);
+        }
+      }
+
+      function updateHeaderSheetStatus() {
+        const connected = Boolean(state.settings.sheetWebhookUrl && state.settings.sheetWebhookUrl.trim());
+        const railPill = document.getElementById('railSheetStatus');
+        const railLbl = document.getElementById('railSheetLabel');
+        const mobPill = document.getElementById('mobileSheetStatus');
+        const mobLbl = document.getElementById('mobileSheetLabel');
+
+        if (connected) {
+          railPill.className = 'sync-pill synced';
+          railLbl.textContent = 'Sheet Connected';
+          mobPill.className = 'sync-pill synced';
+          mobLbl.textContent = 'Synced';
+        } else {
+          railPill.className = 'sync-pill';
+          railLbl.textContent = 'Sheet Not Linked';
+          mobPill.className = 'sync-pill';
+          mobLbl.textContent = 'Sheet';
+        }
+      }
+
+      function setSyncingVisual(stateClass, railText, mobText) {
+        const railPill = document.getElementById('railSheetStatus');
+        const railLbl = document.getElementById('railSheetLabel');
+        const mobPill = document.getElementById('mobileSheetStatus');
+        const mobLbl = document.getElementById('mobileSheetLabel');
+        railPill.className = `sync-pill ${stateClass}`;
+        railLbl.textContent = railText;
+        mobPill.className = `sync-pill ${stateClass}`;
+        mobLbl.textContent = mobText;
+      }
+
+      // ---------- Delete & Mass Delete Helpers ----------
+      function deleteLeadById(leadId) {
+        const lead = state.leads.find(l => l.id === leadId);
+        if (!lead) return;
+        if (!confirm(`Delete "${lead.business}" from LeadRadar?`)) return;
+        state.leads = state.leads.filter(l => l.id !== leadId);
+        selectedLeadIds.delete(leadId);
+        selectedPipeIds.delete(leadId);
+        saveState();
+        renderAll();
+        showToast(`Deleted ${lead.business}.`);
+      }
+
+      function massDeleteLeads(idsSet, sourceLabel = 'selected') {
+        const count = idsSet.size;
+        if (count === 0) return;
+        if (!confirm(`Permanently delete ${count} ${sourceLabel} lead(s) from LeadRadar?`)) return;
+
+        state.leads = state.leads.filter(l => !idsSet.has(l.id));
+        idsSet.clear();
+        saveState();
+        renderAll();
+        showToast(`Deleted ${count} lead(s).`);
+      }
+
+      function deleteSelectedBatch() {
+        if (selectedBatchId === 'all') return;
+        const batch = state.batches.find(b => b.id === selectedBatchId);
+        const batchName = batch ? batch.label : 'this batch';
+        const count = state.leads.filter(l => l.batchId === selectedBatchId).length;
+        if (!confirm(`Delete "${batchName}" and all ${count} lead(s) in it?`)) return;
+
+        state.leads = state.leads.filter(l => l.batchId !== selectedBatchId);
+        state.batches = state.batches.filter(b => b.id !== selectedBatchId);
+        selectedBatchId = 'all';
+        saveState();
+        renderAll();
+        showToast(`Deleted batch and ${count} lead(s).`);
+      }
+
+      function logSentEmailToday() {
+        const t = todayISO();
+        state.dailyLogs[t] = (state.dailyLogs[t] || 0) + 1;
+        saveState();
+        renderAll();
+        showToast(`Logged! ${state.dailyLogs[t]} / ${state.settings.dailyTarget || 5} emails sent today.`);
+      }
+
+      // ---------- Google Sheet Sync (Apps Script) ----------
+      async function pushNewPipelineLeadsToSheet() {
+        const url = (state.settings.sheetWebhookUrl || '').trim();
+        const secret = (state.settings.sheetSecret || 'delva-radar-2026').trim();
+        if (!url) {
+          showToast('Paste your Google Apps Script Web App URL in Settings first.');
+          switchView('settings');
+          return;
+        }
+
+        const unsynced = state.leads.filter(l => l.inPipeline && !l.syncedToSheet);
+        if (unsynced.length === 0) {
+          showToast('All Pipeline leads are already synced to your Google Sheet.');
+          return;
+        }
+
+        setSyncingVisual('syncing', 'Pushing to Sheet...', 'Syncing...');
+
+        try {
+          await fetch(url, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              secret,
+              leads: unsynced.map(l => ({
+                ...l,
+                gbpUrl: buildGbpFallbackUrl(l),
+                dateSent: l.status === 'emailed' ? todayISO() : ''
+              }))
+            })
+          });
+
+          unsynced.forEach(l => { l.syncedToSheet = true; });
+          saveState();
+          renderAll();
+          showToast(`Sent ${unsynced.length} new Pipeline lead(s) to your Google Sheet!`);
+        } catch {
+          setSyncingVisual('error', 'Sheet Sync Error', 'Error');
+          showToast('Could not reach Google Sheet webhook. Check your Web App URL.');
+        }
+      }
+
+      async function pullLeadsFromSheet() {
+        const url = (state.settings.sheetWebhookUrl || '').trim();
+        const secret = (state.settings.sheetSecret || 'delva-radar-2026').trim();
+        if (!url) {
+          showToast('Paste your Google Apps Script Web App URL in Settings first.');
+          return;
+        }
+
+        setSyncingVisual('syncing', 'Pulling Sheet...', 'Pulling...');
+
+        try {
+          const sep = url.includes('?') ? '&' : '?';
+          const res = await fetch(`${url}${sep}secret=${encodeURIComponent(secret)}`);
+          const data = await res.json();
+          if (!data.ok || !Array.isArray(data.leads)) {
+            throw new Error(data.error || 'Invalid response from Google Sheet');
+          }
+
+          const existingNames = new Set(state.leads.map(l => l.business.toLowerCase()));
+          const batchId = 'batch_sheet_' + Date.now();
+          let added = 0;
+
+          const reverseStatus = {
+            'prospect': 'new',
+            'cold email': 'emailed',
+            'reply': 'replied',
+            'win': 'won',
+            'no response': 'emailed'
+          };
+
+          data.leads.forEach(row => {
+            if (!row.business || existingNames.has(row.business.toLowerCase())) return;
+            existingNames.add(row.business.toLowerCase());
+            const mappedStatus = reverseStatus[String(row.status || '').toLowerCase()] || 'new';
+            const lead = normalizeLeadRecord({
+              business: row.business,
+              city: row.industry || 'Newark, DE',
+              industry: row.industry || '',
+              website: row.website,
+              gbpUrl: row.gbpUrl,
+              group: row.website ? 'A' : 'B',
+              improvements: row.notes,
+              owner: { value: row.owner || 'Owner', unverified: false },
+              phone: { value: row.phone || '', unverified: false },
+              email: { value: '', unverified: true }
+            }, batchId);
+            lead.inPipeline = true;
+            lead.status = mappedStatus;
+            lead.syncedToSheet = true;
+            lead.notes = row.notes || '';
+            state.leads.push(lead);
+            added++;
+          });
+
+          if (added > 0) {
+            state.batches.unshift({
+              id: batchId,
+              label: `Google Sheet Import — ${new Date().toLocaleDateString()}`,
+              createdAt: todayISO()
+            });
+          }
+
+          saveState();
+          renderAll();
+          showToast(added > 0 ? `Imported ${added} new rows from Google Sheet.` : 'Google Sheet rows are already in LeadRadar.');
+        } catch (err) {
+          setSyncingVisual('error', 'Sheet Pull Error', 'Error');
+          showToast('Pull failed: ' + err.message);
+        }
+      }
+
+      // ---------- Helpers ----------
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(el._t);
+        el._t = setTimeout(() => el.classList.remove('show'), 2800);
+      }
+
+      function todayISO() {
+        const d = new Date();
+        const yyyy = d.getFullYear();
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const dd = String(d.getDate()).padStart(2, '0');
+        return `${yyyy}-${mm}-${dd}`;
+      }
+
+      function buildGbpFallbackUrl(lead) {
+        const direct = cleanExternalUrl(lead.gbpUrl);
+        if (direct) return direct;
+        const q = encodeURIComponent(`${lead.business || ''} ${lead.city || ''}`.trim());
+        return `https://www.google.com/maps/search/?api=1&query=${q}`;
+      }
+
+      function resolvePlaceholders(text, lead) {
+        if (!text) return '';
+        const s = state.settings;
+        const ownerVal = lead && lead.owner && lead.owner.value && lead.owner.value !== 'Owner'
+          ? lead.owner.value.split(' ')[0]
+          : 'there';
+        const yourName = s.yourName.trim() || '[Your Name]';
+        const bizName = s.businessName.trim() || '[Your Business Name]';
+        const offerLine = s.offerLine.trim() || '[Offer Line]';
+        const sig = s.signature.trim() || '[Signature]';
+        const targetBiz = lead ? lead.business : '[Business Name]';
+
+        return text
+          .replace(/\{\{owner\}\}/gi, ownerVal)
+          .replace(/\{\{target_business\}\}/gi, targetBiz)
+          .replace(/\{\{your_name\}\}/gi, yourName)
+          .replace(/\{\{business_name\}\}/gi, bizName)
+          .replace(/\{\{offer_line\}\}/gi, offerLine)
+          .replace(/\{\{signature\}\}/gi, sig);
+      }
+
+      function countWords(str) {
+        const clean = (str || '').trim();
+        if (!clean) return 0;
+        return clean.split(/\s+/).length;
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      // ---------- Prompt Generation ----------
+      function buildResearchPrompt() {
+        const promptRules = `Run every business against these 7 checks:
+1. Search visibility (do they rank for their primary local service + city?)
+2. Sitemap size (thin 1 to 3 page brochure site, broken pages, or bloated/unindexed?)
+3. Site age & tech debt (outdated copyright year, non-responsive mobile layout, slow/missing SSL)
+4. Visitor actions (missing clear CTA, broken contact form, no click-to-call or online booking)
+5. Reputation with source (Google/Yelp/Facebook rating and review count, citing the exact source)
+6. Ads (are they paying for Google/Meta ads while sending traffic to a weak website?)
+7. Contact details (owner/decision-maker name, direct email, business phone, and Google Business Profile URL)
+
+Assign each business to ONE group:
+- "A": Outdated design (strong reputation or active business held back by an old, clunky, or non-mobile site)
+- "B": Alive but invisible (active business with poor search visibility, thin site, or missing local SEO fundamentals)
+- "Inspiration": Strong modern site worth saving for design inspiration
+- "Skip": Not a fit (include a concise one-line "skipReason")
+
+Mark up to 6 highest-opportunity leads as "isBestSix": true (all others false).
+For "website" and "gbpUrl", always include the full https:// URL (leave "" if none exists).
+For "owner", "email", and "phone", set "unverified": true whenever a detail is inferred, generic, or not 100% confirmed on an official source.
+Write a short, plain-text, non-salesy email subject line ("subject") and a short, respectful audit-style email opener ("opener") under 100 words for each A/B lead: mention ONE specific verifiable issue plus a quick practical fix. Strictly avoid dashes or hyphens as pauses in the email copy. Include {{your_name}}, {{business_name}}, {{offer_line}}, and {{signature}} placeholders.`;
+
+        if (scanMode === 'custom') {
+          const city = document.getElementById('customListCityInput').value.trim() || '[TARGET CITY, STATE]';
+          const list = document.getElementById('customBusinessesTextarea').value.trim() || '[PASTE BUSINESSES HERE]';
+          return `You are a local B2B website audit researcher. Audit each of the specific local businesses listed below in ${city}:
+
+${list}
+
+${promptRules}
+
+Return ONLY a valid JSON array matching this exact schema (no markdown commentary outside the JSON):
+[
+  {
+    "business": "Business Name",
+    "city": "${city}",
+    "industry": "Industry Name",
+    "website": "https://example.com",
+    "gbpUrl": "https://maps.google.com/...",
+    "socialUrl": "",
+    "group": "A",
+    "skipReason": "",
+    "isBestSix": true,
+    "rating": 4.7,
+    "ratingSource": "Google (64 reviews)",
+    "strengths": "Strong local reputation and established service area",
+    "improvements": "Site is not mobile responsive and lacks a quote form above the fold",
+    "subject": "Quick question about {{target_business}} website",
+    "opener": "Hi {{owner}},\\n\\nI was looking at {{target_business}} and noticed your strong reputation on Google, though your website contact form currently cuts off on mobile screens. Adding a simple click to call button and mobile quote form at the top would capture more local inquiries right away.\\n\\n{{offer_line}}\\n\\nLook forward to hearing back from you,\\n{{your_name}}\\n{{business_name}}\\n{{signature}}",
+    "owner": { "value": "Jane Doe", "unverified": true },
+    "email": { "value": "jane@example.com", "unverified": true },
+    "phone": { "value": "(555) 123-4567", "unverified": false }
+  }
+]`;
+        }
+
+        const place = document.getElementById('scanPlaceInput').value.trim() || '[TARGET CITY, STATE]';
+        const sel = document.getElementById('scanIndustrySelect').value;
+        const industry = sel === '__custom__'
+          ? (document.getElementById('customIndustryInput').value.trim() || 'Independent Local Businesses')
+          : sel;
+
+        return `You are a local B2B website audit researcher. Find and audit approximately 20 independent local businesses specifically in the "${industry}" industry in ${place}. Exclude national franchises and chains. Include a mix of redesign prospects and 2 to 3 standout local sites for design inspiration.
+
+${promptRules}
+
+Return ONLY a valid JSON array matching this exact schema (no markdown commentary outside the JSON):
+[
+  {
+    "business": "Business Name",
+    "city": "${place}",
+    "industry": "${industry}",
+    "website": "https://example.com",
+    "gbpUrl": "https://maps.google.com/...",
+    "socialUrl": "",
+    "group": "A",
+    "skipReason": "",
+    "isBestSix": true,
+    "rating": 4.7,
+    "ratingSource": "Google (64 reviews)",
+    "strengths": "Strong local reputation and established service area",
+    "improvements": "Site is not mobile responsive and lacks a quote form above the fold",
+    "subject": "Quick question about {{target_business}} website",
+    "opener": "Hi {{owner}},\\n\\nI was looking at {{target_business}} and noticed your strong reputation on Google, though your website contact form currently cuts off on mobile screens. Adding a simple click to call button and mobile quote form at the top would capture more local inquiries right away.\\n\\n{{offer_line}}\\n\\nLook forward to hearing back from you,\\n{{your_name}}\\n{{business_name}}\\n{{signature}}",
+    "owner": { "value": "Jane Doe", "unverified": true },
+    "email": { "value": "jane@example.com", "unverified": true },
+    "phone": { "value": "(555) 123-4567", "unverified": false }
+  }
+]`;
+      }
+
+      // ---------- JSON & CSV Import/Export ----------
+      function extractJsonArray(rawText) {
+        let cleaned = rawText.trim();
+        cleaned = cleaned.replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/i, '').trim();
+        const start = cleaned.indexOf('[');
+        const end = cleaned.lastIndexOf(']');
+        if (start === -1 || end === -1 || end <= start) {
+          throw new Error('Could not find a valid [ ... ] JSON array in pasted text.');
+        }
+        return JSON.parse(cleaned.slice(start, end + 1));
+      }
+
+      function normalizeLeadRecord(item, batchId) {
+        const rawWebsite = item.website || item.website_url || item.websiteUrl || item.url || item.site || '';
+        const rawGbp = item.gbpUrl || item.gbp_url || item.googleBusinessProfile || item.google_business_profile || item.mapsUrl || item.maps_url || '';
+        const rawSocial = item.socialUrl || item.social_url || item.social || '';
+
+        const businessName = String(item.business || item.business_name || item.businessName || item.name || 'Unnamed Business').trim();
+        const cityName = String(item.city || item.location || '').trim();
+
+        const website = cleanExternalUrl(rawWebsite);
+        const gbpUrl = cleanExternalUrl(rawGbp) || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${businessName} ${cityName}`.trim())}`;
+        const socialUrl = cleanExternalUrl(rawSocial);
+
+        const rawGroup = String(item.group || 'B').trim();
+        let group = 'B';
+        if (/^a$/i.test(rawGroup)) group = 'A';
+        else if (/^b$/i.test(rawGroup)) group = 'B';
+        else if (/insp/i.test(rawGroup)) group = 'Inspiration';
+        else if (/skip/i.test(rawGroup)) {
+          if (/modern|high-converting|already has/i.test(item.skipReason || item.skip_reason || '')) {
+            group = 'Inspiration';
+          } else {
+            group = 'Skip';
+          }
+        }
+
+        const normalizeContact = (field, fallbackVal = '') => {
+          if (field && typeof field === 'object') {
+            return {
+              value: String(field.value ?? fallbackVal),
+              unverified: Boolean(field.unverified)
+            };
+          }
+          return { value: String(field ?? fallbackVal), unverified: true };
+        };
+
+        return {
+          id: 'lead_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+          batchId,
+          business: businessName,
+          city: cityName,
+          industry: String(item.industry || '').trim(),
+          website,
+          gbpUrl,
+          socialUrl,
+          group,
+          skipReason: String(item.skipReason || item.skip_reason || '').trim(),
+          isBestSix: Boolean(item.isBestSix || item.is_best_six),
+          isInspirationSaved: group === 'Inspiration',
+          isDuplicate: false,
+          rating: Number(item.rating) || 0,
+          ratingSource: String(item.ratingSource || item.rating_source || '').trim(),
+          strengths: String(item.strengths || '').trim(),
+          improvements: String(item.improvements || '').trim(),
+          subject: String(item.subject || `Quick note on ${businessName} website`).trim(),
+          opener: String(item.opener || '').trim(),
+          owner: normalizeContact(item.owner, 'Owner'),
+          email: normalizeContact(item.email, ''),
+          phone: normalizeContact(item.phone, ''),
+          inPipeline: false,
+          status: 'new',
+          followUpDate: '',
+          dealValue: Number(item.dealValue || item.deal_value) || 0,
+          notes: String(item.notes || '').trim(),
+          syncedToSheet: false
+        };
+      }
+
+      function importJsonArray() {
+        const raw = document.getElementById('jsonPasteBox').value;
+        if (!raw.trim()) {
+          showToast('Paste the JSON output from chat first.');
+          return;
+        }
+        try {
+          const arr = extractJsonArray(raw);
+          if (!Array.isArray(arr) || arr.length === 0) {
+            throw new Error('JSON array is empty.');
+          }
+
+          const placeLabel = (arr[0].city || document.getElementById('scanPlaceInput').value || 'Local Scan').trim();
+          const sel = document.getElementById('scanIndustrySelect').value;
+          const nicheLabel = arr[0].industry || (sel === '__custom__'
+            ? (document.getElementById('customIndustryInput').value.trim() || 'Custom Niche')
+            : (sel === 'Mixed Independent Local Businesses' ? 'Mixed' : sel));
+          const dateLabel = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+          const batchId = 'batch_' + Date.now();
+          const batchTitle = `${placeLabel} • ${nicheLabel} — ${dateLabel}`;
+
+          state.batches.unshift({ id: batchId, label: batchTitle, createdAt: todayISO() });
+
+          const importedLeads = arr.map(item => {
+            if (!item.industry) item.industry = nicheLabel;
+            return normalizeLeadRecord(item, batchId);
+          });
+
+          for (let i = importedLeads.length - 1; i >= 0; i--) {
+            state.leads.unshift(importedLeads[i]);
+          }
+
+          selectedBatchId = batchId;
+          saveState();
+          const dupCount = importedLeads.filter(l => l.isDuplicate).length;
+          document.getElementById('jsonPasteBox').value = '';
+          renderAll();
+          showToast(`Imported ${arr.length} leads${dupCount ? ` (${dupCount} duplicate flagged)` : ''}.`);
+          switchView('leads');
+        } catch (err) {
+          showToast('Invalid JSON: ' + err.message);
+        }
+      }
+
+      function exportGoogleSheetCsv() {
+        const targetLeads = state.leads.filter(l => l.inPipeline || l.group === 'A' || l.group === 'B');
+        if (targetLeads.length === 0) {
+          showToast('No Group A/B or Pipeline leads to export yet.');
+          return;
+        }
+        const statusMap = {
+          new: 'Prospect',
+          emailed: 'Cold Email',
+          replied: 'Reply',
+          won: 'Win'
+        };
+        const headers = [
+          'Business Name', 'Main POC Name', 'Website URL', 'Google Business Profile',
+          'Phone', 'Industry', 'Status', 'Date Sent', 'Notes / Audit URL'
+        ];
+        const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+        const rows = targetLeads.map(l => {
+          const noteParts = [];
+          if (l.group) noteParts.push('Group ' + l.group + (l.isBestSix ? ' (Best 6)' : ''));
+          if (l.rating) noteParts.push(`${l.rating} ${l.ratingSource}`);
+          if (l.improvements) noteParts.push(l.improvements);
+          if (l.notes) noteParts.push(l.notes);
+          return [
+            l.business,
+            (l.owner && l.owner.value && l.owner.value !== 'Owner') ? l.owner.value : '',
+            l.website || '',
+            buildGbpFallbackUrl(l),
+            (l.phone && l.phone.value) ? l.phone.value : '',
+            l.industry || l.city || '',
+            statusMap[l.status] || 'Prospect',
+            l.status === 'emailed' ? todayISO() : '',
+            noteParts.join(' | ')
+          ].map(esc).join(',');
+        });
+
+        const csv = [headers.join(','), ...rows].join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `delva-sheet-import-${todayISO()}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast(`Downloaded ${targetLeads.length} rows formatted for your Google Sheet.`);
+      }
+
+      function exportFullCsvBackup() {
+        const headers = [
+          'business', 'city', 'industry', 'website', 'gbpUrl', 'socialUrl', 'group', 'skipReason',
+          'isBestSix', 'isInspirationSaved', 'rating', 'ratingSource', 'strengths', 'improvements',
+          'subject', 'opener', 'owner', 'owner_unverified', 'email', 'email_unverified',
+          'phone', 'phone_unverified', 'inPipeline', 'status', 'followUpDate', 'dealValue', 'notes'
+        ];
+        const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+        const rows = state.leads.map(l => [
+          l.business, l.city, l.industry, l.website, buildGbpFallbackUrl(l), l.socialUrl, l.group, l.skipReason,
+          l.isBestSix, l.isInspirationSaved, l.rating, l.ratingSource, l.strengths, l.improvements,
+          l.subject, l.opener, l.owner.value, l.owner.unverified, l.email.value, l.email.unverified,
+          l.phone.value, l.phone.unverified, l.inPipeline, l.status, l.followUpDate, l.dealValue, l.notes
+        ].map(esc).join(','));
+
+        const csv = [headers.join(','), ...rows].join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `leadradar-full-backup-${todayISO()}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Full backup CSV downloaded.');
+      }
+
+      function parseCsvLine(line) {
+        const out = [];
+        let cur = '';
+        let inQuotes = false;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (inQuotes) {
+            if (ch === '"' && line[i + 1] === '"') {
+              cur += '"';
+              i++;
+            } else if (ch === '"') {
+              inQuotes = false;
+            } else {
+              cur += ch;
+            }
+          } else {
+            if (ch === '"') inQuotes = true;
+            else if (ch === ',') {
+              out.push(cur);
+              cur = '';
+            } else {
+              cur += ch;
+            }
+          }
+        }
+        out.push(cur);
+        return out;
+      }
+
+      function handleCsvUpload(file) {
+        const reader = new FileReader();
+        reader.onload = e => {
+          try {
+            const text = e.target.result;
+            const lines = text.split(/\r?\n/).filter(l => l.trim());
+            const headerIdx = lines.findIndex(l => l.includes('Business Name') || l.startsWith('business,'));
+            if (headerIdx === -1 || lines.length <= headerIdx + 1) {
+              throw new Error('Could not find valid CSV headers.');
+            }
+            const headers = parseCsvLine(lines[headerIdx]);
+            const isGoogleSheetFormat = headers.includes('Business Name');
+            const batchId = 'batch_csv_' + Date.now();
+            state.batches.unshift({
+              id: batchId,
+              label: `CSV Import — ${new Date().toLocaleDateString()}`,
+              createdAt: todayISO()
+            });
+
+            const reverseStatus = {
+              'prospect': 'new',
+              'cold email': 'emailed',
+              'reply': 'replied',
+              'win': 'won',
+              'no response': 'emailed'
+            };
+
+            let added = 0;
+            for (let i = headerIdx + 1; i < lines.length; i++) {
+              const cols = parseCsvLine(lines[i]);
+              const obj = {};
+              headers.forEach((h, idx) => { obj[h.trim()] = cols[idx] ?? ''; });
+
+              if (isGoogleSheetFormat) {
+                const biz = (obj['Business Name'] || '').trim();
+                if (!biz) continue;
+                const lead = normalizeLeadRecord({
+                  business: biz,
+                  city: obj['Industry'] || 'Newark, DE',
+                  industry: obj['Industry'] || '',
+                  website: obj['Website URL'] || '',
+                  gbpUrl: obj['Google Business Profile'] || '',
+                  group: obj['Website URL'] ? 'A' : 'B',
+                  improvements: obj['Notes / Audit URL'] || '',
+                  owner: { value: obj['Main POC Name'] || 'Owner', unverified: false },
+                  phone: { value: obj['Phone'] || '', unverified: false },
+                  email: { value: '', unverified: true }
+                }, batchId);
+                lead.inPipeline = true;
+                lead.status = reverseStatus[String(obj['Status'] || '').toLowerCase()] || 'new';
+                lead.notes = obj['Notes / Audit URL'] || '';
+                lead.syncedToSheet = true;
+                state.leads.unshift(lead);
+                added++;
+              } else {
+                const lead = normalizeLeadRecord({
+                  ...obj,
+                  isBestSix: obj.isBestSix === 'true',
+                  owner: { value: obj.owner, unverified: obj.owner_unverified === 'true' },
+                  email: { value: obj.email, unverified: obj.email_unverified === 'true' },
+                  phone: { value: obj.phone, unverified: obj.phone_unverified === 'true' }
+                }, batchId);
+                lead.inPipeline = obj.inPipeline === 'true';
+                lead.status = obj.status || 'new';
+                lead.followUpDate = obj.followUpDate || '';
+                lead.dealValue = Number(obj.dealValue) || 0;
+                lead.isInspirationSaved = obj.isInspirationSaved === 'true' || lead.group === 'Inspiration';
+                state.leads.unshift(lead);
+                added++;
+              }
+            }
+            saveState();
+            renderAll();
+            showToast(`Imported ${added} leads from CSV.`);
+          } catch (err) {
+            showToast('CSV import error: ' + err.message);
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      // ---------- Rendering ----------
+      function updateNavCounts() {
+        const leadsTotal = state.leads.length;
+        const pipeTotal = state.leads.filter(l => l.inPipeline).length;
+
+        document.getElementById('railLeadsCount').textContent = leadsTotal;
+        document.getElementById('railPipeCount').textContent = pipeTotal;
+        document.getElementById('mobLeadsCount').textContent = leadsTotal;
+        document.getElementById('mobPipeCount').textContent = pipeTotal;
+
+        const today = todayISO();
+        const sentToday = state.dailyLogs[today] || 0;
+        const target = Math.max(1, Number(state.settings.dailyTarget) || 5);
+        const pct = Math.min(100, Math.round((sentToday / target) * 100));
+
+        document.getElementById('railDailyLabel').textContent = `${sentToday} / ${target}`;
+        const railFill = document.getElementById('railDailyFill');
+        railFill.style.width = `${pct}%`;
+        railFill.classList.toggle('done', sentToday >= target);
+      }
+
+      function renderDashboardView() {
+        const today = todayISO();
+        const sentToday = state.dailyLogs[today] || 0;
+        const target = Math.max(1, Number(state.settings.dailyTarget) || 5);
+        const pct = Math.min(100, Math.round((sentToday / target) * 100));
+
+        const countA = state.leads.filter(l => l.group === 'A').length;
+        const countB = state.leads.filter(l => l.group === 'B').length;
+        const countInsp = state.leads.filter(l => l.group === 'Inspiration' || l.isInspirationSaved).length;
+
+        const pipeLeads = state.leads.filter(l => l.inPipeline);
+        const openVal = pipeLeads
+          .filter(l => l.status !== 'won')
+          .reduce((sum, l) => sum + (Number(l.dealValue) || 0), 0);
+        const wonVal = pipeLeads
+          .filter(l => l.status === 'won')
+          .reduce((sum, l) => sum + (Number(l.dealValue) || 0), 0);
+        const overdueLeads = pipeLeads.filter(l => l.followUpDate && l.followUpDate < today && l.status !== 'won');
+
+        document.getElementById('dashKpiTotal').textContent = state.leads.length;
+        document.getElementById('dashKpiGroupSplit').textContent = `${countA} Group A · ${countB} Group B`;
+
+        document.getElementById('dashKpiDaily').textContent = `${sentToday} / ${target}`;
+        const dashFill = document.getElementById('dashDailyFill');
+        dashFill.style.width = `${pct}%`;
+        dashFill.classList.toggle('done', sentToday >= target);
+
+        document.getElementById('dashKpiOpenVal').textContent = `$${openVal.toLocaleString()}`;
+        document.getElementById('dashKpiPipeCount').textContent = `${pipeLeads.length} active prospect${pipeLeads.length === 1 ? '' : 's'}`;
+
+        document.getElementById('dashKpiWonVal').textContent = `$${wonVal.toLocaleString()}`;
+        document.getElementById('dashKpiInspCount').textContent = `${countInsp} inspiration site${countInsp === 1 ? '' : 's'} saved`;
+
+        const overdueBadge = document.getElementById('dashOverdueBadge');
+        if (overdueLeads.length > 0) {
+          overdueBadge.textContent = `${overdueLeads.length} Overdue`;
+          overdueBadge.classList.remove('hidden');
+        } else {
+          overdueBadge.classList.add('hidden');
+        }
+
+        // Priority Feed: Overdue first, then Best 6 not yet won
+        const priorityContainer = document.getElementById('dashPriorityList');
+        const seenIds = new Set();
+        const priorityItems = [];
+
+        overdueLeads.forEach(l => {
+          seenIds.add(l.id);
+          priorityItems.push({ lead: l, isOverdue: true });
+        });
+        state.leads.filter(l => l.isBestSix && l.status !== 'won').forEach(l => {
+          if (!seenIds.has(l.id)) {
+            seenIds.add(l.id);
+            priorityItems.push({ lead: l, isOverdue: false });
+          }
+        });
+
+        if (priorityItems.length === 0) {
+          priorityContainer.innerHTML = `<div class="card-subtle" style="text-align: center; padding: 28px 16px;">
+            <p class="text-sm"><strong>No priority targets yet</strong></p>
+            <p class="text-xs text-muted mt-2">Run a city scan on the Scan tab to populate your Best 6 prospects.</p>
+            <button class="btn btn-primary btn-sm mt-3" data-jump-view="scan">Start a Scan</button>
+          </div>`;
+        } else {
+          priorityContainer.innerHTML = priorityItems.slice(0, 6).map(({ lead: l, isOverdue }) => {
+            const siteUrl = cleanExternalUrl(l.website);
+            const gbpUrl = buildGbpFallbackUrl(l);
+            return `<div class="dash-item">
+              <div style="min-width: 0; flex: 1;">
+                <div class="flex-wrap">
+                  <strong style="font-family: var(--font-heading); font-size: 13.5px;">${escapeHtml(l.business)}</strong>
+                  ${isOverdue ? `<span class="overdue-badge">OVERDUE</span>` : `<span class="badge badge-best">Best 6</span>`}
+                  ${groupBadgeHtml(l.group)}
+                </div>
+                <div class="text-xs text-muted mt-2">
+                  ${escapeHtml(l.city)}
+                  ${siteUrl ? ` · <a href="${escapeHtml(siteUrl)}" target="_blank" rel="noopener" style="text-decoration: underline;">Site ↗</a>` : ''}
+                  · <a href="${escapeHtml(gbpUrl)}" target="_blank" rel="noopener" style="text-decoration: underline;">GBP ↗</a>
+                </div>
+              </div>
+              <div class="flex-wrap">
+                <button class="btn btn-secondary btn-sm" data-open-drawer="${l.id}">Opener</button>
+                ${!l.inPipeline ? `<button class="btn btn-primary btn-sm" data-send-pipe="${l.id}">+ Pipe</button>` : `<span class="badge badge-b">${escapeHtml(l.status)}</span>`}
+              </div>
+            </div>`;
+          }).join('');
+        }
+
+        // Recent Scan Batches
+        const batchesContainer = document.getElementById('dashBatchesList');
+        if (state.batches.length === 0) {
+          batchesContainer.innerHTML = `<div class="card-subtle" style="text-align: center; padding: 28px 16px;">
+            <p class="text-sm"><strong>No scan batches imported</strong></p>
+            <p class="text-xs text-muted mt-2">Copy a research prompt and paste the JSON array to create your first batch.</p>
+          </div>`;
+        } else {
+          batchesContainer.innerHTML = state.batches.slice(0, 6).map(b => {
+            const batchLeads = state.leads.filter(l => l.batchId === b.id);
+            const aCnt = batchLeads.filter(l => l.group === 'A').length;
+            const bCnt = batchLeads.filter(l => l.group === 'B').length;
+            return `<div class="dash-item">
+              <div style="min-width: 0; flex: 1;">
+                <div style="font-family: var(--font-heading); font-size: 13px; font-weight: 600;">${escapeHtml(b.label)}</div>
+                <div class="text-xs text-muted mt-2">${batchLeads.length} leads · ${aCnt} Group A · ${bCnt} Group B</div>
+              </div>
+              <button class="btn btn-secondary btn-sm" data-open-batch="${b.id}">View &rarr;</button>
+            </div>`;
+          }).join('');
+        }
+      }
+
+      function renderScanSummary() {
+        const total = state.leads.length;
+        const countA = state.leads.filter(l => l.group === 'A').length;
+        const countB = state.leads.filter(l => l.group === 'B').length;
+        const countInsp = state.leads.filter(l => l.group === 'Inspiration' || l.isInspirationSaved).length;
+        const skips = state.leads.filter(l => l.group === 'Skip');
+
+        document.getElementById('totalCheckedBadge').textContent = `${total} total checked`;
+        document.getElementById('scanBreakdownPills').innerHTML = `
+          <span class="badge badge-a">Group A: ${countA}</span>
+          <span class="badge badge-b">Group B: ${countB}</span>
+          <span class="badge badge-inspiration">Inspiration: ${countInsp}</span>
+          <span class="badge badge-skip">Skips: ${skips.length}</span>
+        `;
+
+        const skipEl = document.getElementById('skipReasonsList');
+        if (skips.length === 0) {
+          skipEl.innerHTML = 'No skipped businesses logged yet.';
+        } else {
+          skipEl.innerHTML = '<strong>Skipped reasons:</strong><ul style="margin-left: 16px; margin-top: 4px;">' +
+            skips.slice(0, 6).map(s => `<li><strong>${escapeHtml(s.business)}:</strong> ${escapeHtml(s.skipReason || 'Not a fit')}</li>`).join('') +
+            '</ul>';
+        }
+      }
+
+      function renderBatchSelect() {
+        const sel = document.getElementById('batchSelect');
+        const delBtn = document.getElementById('deleteBatchBtn');
+        sel.innerHTML = `<option value="all">All Scan Batches (${state.leads.length})</option>` +
+          state.batches.map(b => {
+            const count = state.leads.filter(l => l.batchId === b.id).length;
+            return `<option value="${b.id}" ${selectedBatchId === b.id ? 'selected' : ''}>${escapeHtml(b.label)} (${count})</option>`;
+          }).join('');
+        delBtn.classList.toggle('hidden', selectedBatchId === 'all');
+      }
+
+      function getFilteredLeads() {
+        const q = document.getElementById('leadsSearchInput').value.trim().toLowerCase();
+        const sortBy = document.getElementById('leadsSortSelect').value;
+
+        let list = state.leads.filter(l => {
+          if (selectedBatchId !== 'all' && l.batchId !== selectedBatchId) return false;
+          if (leadFilter === 'best6' && !l.isBestSix) return false;
+          if (leadFilter === 'A' && l.group !== 'A') return false;
+          if (leadFilter === 'B' && l.group !== 'B') return false;
+          if (leadFilter === 'inspiration' && !(l.group === 'Inspiration' || l.isInspirationSaved)) return false;
+          if (leadFilter === 'Skip' && l.group !== 'Skip') return false;
+
+          if (q) {
+            const hay = `${l.business} ${l.city} ${l.industry} ${l.owner.value} ${l.strengths} ${l.improvements}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        if (sortBy === 'group') {
+          const order = { A: 1, B: 2, Inspiration: 3, Skip: 4 };
+          list.sort((a, b) => (order[a.group] || 9) - (order[b.group] || 9));
+        } else if (sortBy === 'rating') {
+          list.sort((a, b) => (b.rating || 0) - (a.rating || 0));
+        } else if (sortBy === 'status') {
+          list.sort((a, b) => (b.inPipeline ? 1 : 0) - (a.inPipeline ? 1 : 0));
+        }
+
+        return list;
+      }
+
+      function updateLeadsBulkUI(filteredList) {
+        const bar = document.getElementById('leadsBulkBar');
+        const countEl = document.getElementById('leadsSelectedCount');
+        const delFilteredBtn = document.getElementById('deleteFilteredBtn');
+        const q = document.getElementById('leadsSearchInput').value.trim();
+
+        const isFiltered = leadFilter !== 'all' || q.length > 0;
+        if (isFiltered && filteredList.length > 0) {
+          delFilteredBtn.textContent = `Delete Filtered (${filteredList.length})`;
+          delFilteredBtn.classList.remove('hidden');
+        } else {
+          delFilteredBtn.classList.add('hidden');
+        }
+
+        if (selectedLeadIds.size > 0) {
+          countEl.textContent = `${selectedLeadIds.size} selected`;
+          bar.classList.remove('hidden');
+        } else {
+          bar.classList.add('hidden');
+        }
+      }
+
+      function renderContactChip(lead, fieldKey, label) {
+        const f = lead[fieldKey];
+        if (!f || !f.value) return `<span class="text-xs text-muted">${label}: —</span>`;
+        if (f.unverified) {
+          return `<label class="unverified-chip" title="Check to mark confirmed">
+            <input type="checkbox" data-verify-lead="${lead.id}" data-verify-field="${fieldKey}" />
+            <span><strong>${label}:</strong> ${escapeHtml(f.value)} (UNVERIFIED)</span>
+          </label>`;
+        }
+        return `<span class="text-xs"><strong>${label}:</strong> ${escapeHtml(f.value)}</span>`;
+      }
+
+      function groupBadgeHtml(group) {
+        if (group === 'A') return `<span class="badge badge-a">Group A · Outdated</span>`;
+        if (group === 'B') return `<span class="badge badge-b">Group B · Invisible</span>`;
+        if (group === 'Inspiration') return `<span class="badge badge-inspiration">Inspiration · Good Site</span>`;
+        return `<span class="badge badge-skip">Skip</span>`;
+      }
+
+      function renderLeadsView() {
+        renderBatchSelect();
+        document.querySelectorAll('#layoutToggle .seg-btn').forEach(b => {
+          b.classList.toggle('active', b.dataset.layout === leadLayout);
+        });
+
+        const container = document.getElementById('leadsContainer');
+        const list = getFilteredLeads();
+        updateLeadsBulkUI(list);
+
+        if (list.length === 0) {
+          container.innerHTML = `<div class="card" style="padding: 40px; text-align: center;">
+            <h3 style="font-size: 16px;">No leads match this filter</h3>
+            <p class="text-sm text-muted mt-2">Import a JSON scan on the Scan tab, switch filters above, or add a lead manually.</p>
+          </div>`;
+          return;
+        }
+
+        if (leadLayout === 'cards') {
+          container.innerHTML = `<div class="leads-grid">` + list.map(l => {
+            const siteUrl = cleanExternalUrl(l.website);
+            const gbpUrl = buildGbpFallbackUrl(l);
+            const socialUrl = cleanExternalUrl(l.socialUrl);
+            const savedStar = l.isInspirationSaved ? '★ Saved' : '☆ Inspire';
+            const isChecked = selectedLeadIds.has(l.id);
+            return `<article class="lead-card ${l.isBestSix ? 'is-best' : ''} ${isChecked ? 'is-selected' : ''}">
+              <div>
+                <div class="lead-card-top">
+                  <div class="lead-title-row">
+                    <input type="checkbox" class="bulk-checkbox" data-select-lead="${l.id}" ${isChecked ? 'checked' : ''} aria-label="Select ${escapeHtml(l.business)}" />
+                    <div>
+                      <div class="lead-name">${escapeHtml(l.business)}</div>
+                      <div class="lead-meta">${escapeHtml(l.city)} ${l.rating ? `· ★ ${l.rating} (${escapeHtml(l.ratingSource)})` : ''}</div>
+                    </div>
+                  </div>
+                  <div class="flex-wrap" style="justify-content: flex-end;">
+                    ${l.isBestSix ? `<span class="badge badge-best">Best 6</span>` : ''}
+                    ${l.isDuplicate ? `<span class="badge badge-dup">Duplicate</span>` : ''}
+                    ${groupBadgeHtml(l.group)}
+                  </div>
+                </div>
+
+                <div class="lead-links mt-3">
+                  ${siteUrl ? `<a class="link-pill" href="${escapeHtml(siteUrl)}" target="_blank" rel="noopener">Website ↗</a>` : ''}
+                  <a class="link-pill" href="${escapeHtml(gbpUrl)}" target="_blank" rel="noopener">Google Profile ↗</a>
+                  ${socialUrl ? `<a class="link-pill" href="${escapeHtml(socialUrl)}" target="_blank" rel="noopener">Social ↗</a>` : ''}
+                  <button class="link-pill" data-toggle-inspire="${l.id}">${savedStar}</button>
+                </div>
+
+                <div class="audit-box mt-3">
+                  <div>
+                    <div class="audit-label">Strengths</div>
+                    <div>${escapeHtml(l.strengths || '—')}</div>
+                  </div>
+                  <div>
+                    <div class="audit-label">${l.group === 'Skip' ? 'Skip Reason' : 'Opportunity / Improvements'}</div>
+                    <div>${escapeHtml(l.group === 'Skip' ? (l.skipReason || l.improvements) : (l.improvements || '—'))}</div>
+                  </div>
+                </div>
+
+                <div class="flex-wrap mt-3">
+                  ${renderContactChip(l, 'owner', 'Owner')}
+                  ${renderContactChip(l, 'email', 'Email')}
+                  ${renderContactChip(l, 'phone', 'Phone')}
+                </div>
+              </div>
+
+              <div class="lead-footer">
+                <div class="flex-wrap">
+                  <button class="btn btn-secondary btn-sm" data-open-drawer="${l.id}">Edit Opener &amp; Details</button>
+                  <button class="btn btn-danger-ghost btn-sm" data-delete-lead="${l.id}" title="Delete lead">Delete</button>
+                </div>
+                ${l.inPipeline
+                  ? `<span class="badge badge-b">In Pipeline (${escapeHtml(l.status)})</span>`
+                  : `<button class="btn btn-primary btn-sm" data-send-pipe="${l.id}">+ Pipeline</button>`
+                }
+              </div>
+            </article>`;
+          }).join('') + `</div>`;
+        } else {
+          const allChecked = list.length > 0 && list.every(l => selectedLeadIds.has(l.id));
+          container.innerHTML = `<div class="table-wrap"><table>
+            <thead>
+              <tr>
+                <th style="width: 36px;"><input type="checkbox" class="bulk-checkbox" id="tableSelectAllLeads" ${allChecked ? 'checked' : ''} aria-label="Select all visible leads" /></th>
+                <th>Business</th>
+                <th>Group</th>
+                <th>Links</th>
+                <th>Strengths</th>
+                <th>Improvements</th>
+                <th>Contacts</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>` + list.map(l => {
+              const siteUrl = cleanExternalUrl(l.website);
+              const gbpUrl = buildGbpFallbackUrl(l);
+              const isChecked = selectedLeadIds.has(l.id);
+              return `<tr class="${l.isBestSix ? 'is-best' : ''} ${isChecked ? 'is-selected' : ''}">
+                <td><input type="checkbox" class="bulk-checkbox" data-select-lead="${l.id}" ${isChecked ? 'checked' : ''} aria-label="Select ${escapeHtml(l.business)}" /></td>
+                <td>
+                  <strong>${escapeHtml(l.business)}</strong>
+                  <div class="text-xs text-muted">${escapeHtml(l.city)} ${l.rating ? `· ★ ${l.rating}` : ''}</div>
+                  <div class="flex-wrap mt-2">
+                    ${l.isBestSix ? `<span class="badge badge-best">Best 6</span>` : ''}
+                    ${l.isDuplicate ? `<span class="badge badge-dup">Duplicate</span>` : ''}
+                  </div>
+                </td>
+                <td>${groupBadgeHtml(l.group)}</td>
+                <td>
+                  <div class="flex-wrap">
+                    ${siteUrl ? `<a class="link-pill" href="${escapeHtml(siteUrl)}" target="_blank" rel="noopener">Site ↗</a>` : ''}
+                    <a class="link-pill" href="${escapeHtml(gbpUrl)}" target="_blank" rel="noopener">GBP ↗</a>
+                    <button class="link-pill" data-toggle-inspire="${l.id}">${l.isInspirationSaved ? '★' : '☆'}</button>
+                  </div>
+                </td>
+                <td><div class="clamp-2">${escapeHtml(l.strengths || '—')}</div></td>
+                <td><div class="clamp-2">${escapeHtml(l.group === 'Skip' ? l.skipReason : l.improvements)}</div></td>
+                <td>
+                  <div style="display:flex; flex-direction:column; gap:4px;">
+                    ${renderContactChip(l, 'owner', 'Owner')}
+                    ${renderContactChip(l, 'email', 'Email')}
+                    ${renderContactChip(l, 'phone', 'Phone')}
+                  </div>
+                </td>
+                <td>
+                  <div class="flex-wrap">
+                    <button class="btn btn-secondary btn-sm" data-open-drawer="${l.id}">Open</button>
+                    ${l.inPipeline
+                      ? `<span class="badge badge-b">${escapeHtml(l.status)}</span>`
+                      : `<button class="btn btn-primary btn-sm" data-send-pipe="${l.id}">+ Pipe</button>`
+                    }
+                    <button class="btn btn-danger-ghost btn-sm" data-delete-lead="${l.id}" title="Delete lead">✕</button>
+                  </div>
+                </td>
+              </tr>`;
+            }).join('') + `</tbody></table></div>`;
+        }
+      }
+
+      function getFilteredPipelineLeads() {
+        const q = document.getElementById('pipeSearchInput').value.trim().toLowerCase();
+        return state.leads.filter(l => {
+          if (!l.inPipeline) return false;
+          if (pipeStatusFilter !== 'all' && l.status !== pipeStatusFilter) return false;
+          if (pipeGroupFilter !== 'all' && l.group !== pipeGroupFilter) return false;
+          if (q) {
+            const hay = `${l.business} ${l.city} ${l.owner.value} ${l.notes}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+      }
+
+      function updatePipeBulkUI() {
+        const bar = document.getElementById('pipeBulkBar');
+        const countEl = document.getElementById('pipeSelectedCount');
+        if (selectedPipeIds.size > 0) {
+          countEl.textContent = `${selectedPipeIds.size} selected`;
+          bar.classList.remove('hidden');
+        } else {
+          bar.classList.add('hidden');
+        }
+      }
+
+      function renderPipelineView() {
+        const today = todayISO();
+        const sentToday = state.dailyLogs[today] || 0;
+        const target = Number(state.settings.dailyTarget) || 5;
+
+        const pipeLeads = state.leads.filter(l => l.inPipeline);
+        const openVal = pipeLeads
+          .filter(l => l.status !== 'won')
+          .reduce((sum, l) => sum + (Number(l.dealValue) || 0), 0);
+        const wonVal = pipeLeads
+          .filter(l => l.status === 'won')
+          .reduce((sum, l) => sum + (Number(l.dealValue) || 0), 0);
+
+        document.getElementById('kpiDailyGoal').textContent = `${sentToday} / ${target}`;
+        document.getElementById('kpiActiveCount').textContent = `${pipeLeads.length} leads`;
+        document.getElementById('kpiOpenValue').textContent = `$${openVal.toLocaleString()}`;
+        document.getElementById('kpiWonValue').textContent = `$${wonVal.toLocaleString()}`;
+
+        const filtered = getFilteredPipelineLeads();
+        updatePipeBulkUI();
+
+        const container = document.getElementById('pipelineContainer');
+        if (filtered.length === 0) {
+          container.innerHTML = `<div class="card" style="padding: 40px; text-align: center;">
+            <h3 style="font-size: 16px;">No leads in this pipeline view</h3>
+            <p class="text-sm text-muted mt-2">Click "+ Pipeline" on any lead in the Leads tab to start tracking outreach.</p>
+          </div>`;
+          return;
+        }
+
+        const isMobile = window.innerWidth < 760;
+
+        if (isMobile) {
+          // Mobile-friendly Pipeline Cards (zero horizontal scrolling)
+          container.innerHTML = `<div class="leads-grid">` + filtered.map(l => {
+            const isOverdue = Boolean(l.followUpDate && l.followUpDate < today && l.status !== 'won');
+            const siteUrl = cleanExternalUrl(l.website);
+            const gbpUrl = buildGbpFallbackUrl(l);
+            const isChecked = selectedPipeIds.has(l.id);
+            return `<article class="lead-card ${isOverdue ? 'is-overdue' : (l.isBestSix ? 'is-best' : '')} ${isChecked ? 'is-selected' : ''}">
+              <div>
+                <div class="lead-card-top">
+                  <div class="lead-title-row">
+                    <input type="checkbox" class="bulk-checkbox" data-select-pipe="${l.id}" ${isChecked ? 'checked' : ''} aria-label="Select ${escapeHtml(l.business)}" />
+                    <div>
+                      <div class="lead-name">${escapeHtml(l.business)}</div>
+                      <div class="lead-meta">${escapeHtml(l.city)}</div>
+                    </div>
+                  </div>
+                  <div class="flex-wrap" style="justify-content: flex-end;">
+                    ${isOverdue ? `<span class="overdue-badge">OVERDUE</span>` : ''}
+                    ${l.syncedToSheet ? `<span class="badge badge-sheet">In Sheet ✓</span>` : ''}
+                    ${groupBadgeHtml(l.group)}
+                  </div>
+                </div>
+
+                <div class="lead-links mt-3">
+                  ${siteUrl ? `<a class="link-pill" href="${escapeHtml(siteUrl)}" target="_blank" rel="noopener">Website ↗</a>` : ''}
+                  <a class="link-pill" href="${escapeHtml(gbpUrl)}" target="_blank" rel="noopener">Google Profile ↗</a>
+                </div>
+
+                <div class="grid-2 mt-3" style="grid-template-columns: 1fr 1fr; gap: 8px;">
+                  <div>
+                    <div class="audit-label mb-2">Status</div>
+                    <select class="select" style="padding: 6px 8px; font-size: 12px;" data-pipe-status="${l.id}">
+                      <option value="new" ${l.status === 'new' ? 'selected' : ''}>New</option>
+                      <option value="emailed" ${l.status === 'emailed' ? 'selected' : ''}>Emailed</option>
+                      <option value="replied" ${l.status === 'replied' ? 'selected' : ''}>Replied</option>
+                      <option value="won" ${l.status === 'won' ? 'selected' : ''}>Won</option>
+                    </select>
+                  </div>
+                  <div>
+                    <div class="audit-label mb-2">Est. Value ($)</div>
+                    <input type="number" class="input" style="padding: 6px 8px; font-size: 12px;" value="${l.dealValue || ''}" placeholder="$0" data-pipe-val="${l.id}" />
+                  </div>
+                </div>
+
+                <div class="mt-2">
+                  <div class="audit-label mb-2">Follow-Up Date</div>
+                  <input type="date" class="input" style="padding: 6px 8px; font-size: 12px;" value="${escapeHtml(l.followUpDate)}" data-pipe-date="${l.id}" />
+                </div>
+
+                ${l.notes ? `<div class="text-xs text-muted mt-2">${escapeHtml(l.notes)}</div>` : ''}
+              </div>
+
+              <div class="lead-footer">
+                <button class="btn btn-primary btn-sm" data-open-drawer="${l.id}">Email &amp; Notes</button>
+                <div class="flex-wrap">
+                  <button class="btn btn-ghost btn-sm" data-remove-pipe="${l.id}">Remove</button>
+                  <button class="btn btn-danger-ghost btn-sm" data-delete-lead="${l.id}">Delete</button>
+                </div>
+              </div>
+            </article>`;
+          }).join('') + `</div>`;
+        } else {
+          const allChecked = filtered.length > 0 && filtered.every(l => selectedPipeIds.has(l.id));
+          container.innerHTML = `<div class="table-wrap"><table>
+            <thead>
+              <tr>
+                <th style="width: 36px;"><input type="checkbox" class="bulk-checkbox" id="tableSelectAllPipe" ${allChecked ? 'checked' : ''} aria-label="Select all visible pipeline leads" /></th>
+                <th>Business &amp; Links</th>
+                <th>Group</th>
+                <th>Status</th>
+                <th>Follow-Up Date</th>
+                <th>Est. Value</th>
+                <th>Notes</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>` + filtered.map(l => {
+              const isOverdue = Boolean(l.followUpDate && l.followUpDate < today && l.status !== 'won');
+              const siteUrl = cleanExternalUrl(l.website);
+              const gbpUrl = buildGbpFallbackUrl(l);
+              const isChecked = selectedPipeIds.has(l.id);
+              return `<tr class="${isChecked ? 'is-selected' : ''}">
+                <td><input type="checkbox" class="bulk-checkbox" data-select-pipe="${l.id}" ${isChecked ? 'checked' : ''} aria-label="Select ${escapeHtml(l.business)}" /></td>
+                <td>
+                  <strong>${escapeHtml(l.business)}</strong>
+                  <div class="text-xs text-muted">${escapeHtml(l.city)}</div>
+                  <div class="flex-wrap mt-2">
+                    ${siteUrl ? `<a class="link-pill" href="${escapeHtml(siteUrl)}" target="_blank" rel="noopener">Site ↗</a>` : ''}
+                    <a class="link-pill" href="${escapeHtml(gbpUrl)}" target="_blank" rel="noopener">GBP ↗</a>
+                    ${l.syncedToSheet ? `<span class="badge badge-sheet">In Sheet ✓</span>` : ''}
+                  </div>
+                </td>
+                <td>${groupBadgeHtml(l.group)}</td>
+                <td>
+                  <select class="select" style="width: auto; padding: 5px 8px; font-size: 12px;" data-pipe-status="${l.id}">
+                    <option value="new" ${l.status === 'new' ? 'selected' : ''}>New</option>
+                    <option value="emailed" ${l.status === 'emailed' ? 'selected' : ''}>Emailed</option>
+                    <option value="replied" ${l.status === 'replied' ? 'selected' : ''}>Replied</option>
+                    <option value="won" ${l.status === 'won' ? 'selected' : ''}>Won</option>
+                  </select>
+                </td>
+                <td>
+                  <input type="date" class="input" style="width: auto; padding: 5px 8px; font-size: 12px;" value="${escapeHtml(l.followUpDate)}" data-pipe-date="${l.id}" />
+                  ${isOverdue ? `<div class="mt-2"><span class="overdue-badge">OVERDUE</span></div>` : ''}
+                </td>
+                <td>
+                  <input type="number" class="input" style="width: 96px; padding: 5px 8px; font-size: 12px;" value="${l.dealValue || ''}" placeholder="$0" data-pipe-val="${l.id}" />
+                </td>
+                <td>
+                  <div class="clamp-2 text-xs text-muted">${escapeHtml(l.notes || 'No notes yet')}</div>
+                </td>
+                <td>
+                  <div class="flex-wrap">
+                    <button class="btn btn-primary btn-sm" data-open-drawer="${l.id}">Email &amp; Notes</button>
+                    <button class="btn btn-ghost btn-sm" data-remove-pipe="${l.id}" title="Remove from pipeline">Remove</button>
+                    <button class="btn btn-danger-ghost btn-sm" data-delete-lead="${l.id}" title="Delete lead permanently">✕</button>
+                  </div>
+                </td>
+              </tr>`;
+            }).join('') + `</tbody></table></div>`;
+        }
+      }
+
+      function renderSettingsView() {
+        const s = state.settings;
+        document.getElementById('setYourName').value = s.yourName || '';
+        document.getElementById('setBusinessName').value = s.businessName || '';
+        document.getElementById('setOfferLine').value = s.offerLine || '';
+        document.getElementById('setSignature').value = s.signature || '';
+        document.getElementById('setDailyTarget').value = s.dailyTarget || 5;
+        document.getElementById('setSheetWebhookUrl').value = s.sheetWebhookUrl || '';
+        document.getElementById('setSheetSecret').value = s.sheetSecret || 'delva-radar-2026';
+
+        const guideCard = document.getElementById('quickGuideCard');
+        if (s.hideGuide) guideCard.classList.add('hidden');
+        else guideCard.classList.remove('hidden');
+
+        updateHeaderSheetStatus();
+      }
+
+      // ---------- Right-Side Slide-Over Drawer ----------
+      function openLeadDrawer(leadId) {
+        const lead = state.leads.find(l => l.id === leadId);
+        if (!lead) return;
+
+        document.getElementById('drawerTitle').textContent = lead.business;
+        document.getElementById('drawerSubtitle').textContent = `${lead.city || 'Local Business'} · ${lead.group}`;
+
+        const resolvedBody = resolvePlaceholders(lead.opener, lead);
+        const resolvedSubj = resolvePlaceholders(lead.subject, lead);
+        const words = countWords(resolvedBody);
+        const siteUrl = cleanExternalUrl(lead.website);
+        const gbpUrl = buildGbpFallbackUrl(lead);
+        const socialUrl = cleanExternalUrl(lead.socialUrl);
+
+        document.getElementById('drawerBody').innerHTML = `
+          <div class="flex-wrap mb-3">
+            ${siteUrl ? `<a class="link-pill" href="${escapeHtml(siteUrl)}" target="_blank" rel="noopener">Open Website ↗</a>` : ''}
+            <a class="link-pill" href="${escapeHtml(gbpUrl)}" target="_blank" rel="noopener">Google Business Profile ↗</a>
+            ${socialUrl ? `<a class="link-pill" href="${escapeHtml(socialUrl)}" target="_blank" rel="noopener">Social / DM ↗</a>` : ''}
+          </div>
+
+          <div class="field">
+            <label>Subject Line</label>
+            <input class="input" id="drSubject" type="text" value="${escapeHtml(resolvedSubj)}" />
+          </div>
+
+          <div class="field">
+            <div class="flex-between">
+              <label>Email Opener / Follow-Up Copy</label>
+              <span class="word-counter ${words > 100 ? 'over' : ''}" id="drWordCount">${words} / 100 words</span>
+            </div>
+            <textarea class="textarea" id="drOpener" style="min-height: 165px;">${escapeHtml(resolvedBody)}</textarea>
+          </div>
+
+          <div class="flex-wrap mb-4">
+            <button class="btn btn-primary btn-sm" id="drCopySubjectBtn">Copy Subject</button>
+            <button class="btn btn-primary btn-sm" id="drCopyBodyBtn">Copy Body</button>
+            <button class="btn btn-secondary btn-sm" id="drFollowUp2Btn">Generate Follow-Up #2</button>
+          </div>
+
+          <hr style="border: none; border-top: 1px solid var(--border-sand); margin: var(--sp-4) 0;" />
+
+          <div class="grid-2">
+            <div class="field">
+              <label>Group</label>
+              <select class="select" id="drGroup">
+                <option value="A" ${lead.group === 'A' ? 'selected' : ''}>A · Outdated Design</option>
+                <option value="B" ${lead.group === 'B' ? 'selected' : ''}>B · Alive but Invisible</option>
+                <option value="Inspiration" ${lead.group === 'Inspiration' ? 'selected' : ''}>Inspiration · Good Site</option>
+                <option value="Skip" ${lead.group === 'Skip' ? 'selected' : ''}>Skip</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Estimated Deal Value ($)</label>
+              <input class="input" id="drDealValue" type="number" value="${lead.dealValue || ''}" placeholder="e.g., 850" />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label>Pipeline Status</label>
+              <select class="select" id="drStatus">
+                <option value="new" ${lead.status === 'new' ? 'selected' : ''}>New</option>
+                <option value="emailed" ${lead.status === 'emailed' ? 'selected' : ''}>Emailed</option>
+                <option value="replied" ${lead.status === 'replied' ? 'selected' : ''}>Replied</option>
+                <option value="won" ${lead.status === 'won' ? 'selected' : ''}>Won</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Follow-Up Date</label>
+              <input class="input" id="drFollowUpDate" type="date" value="${escapeHtml(lead.followUpDate)}" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Owner / Contact Name</label>
+            <input class="input" id="drOwner" type="text" value="${escapeHtml(lead.owner.value)}" />
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label>Email Address</label>
+              <input class="input" id="drEmail" type="email" value="${escapeHtml(lead.email.value)}" />
+            </div>
+            <div class="field">
+              <label>Phone</label>
+              <input class="input" id="drPhone" type="text" value="${escapeHtml(lead.phone.value)}" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Website URL</label>
+            <input class="input" id="drWebsite" type="url" value="${escapeHtml(siteUrl)}" placeholder="https://..." />
+          </div>
+
+          <div class="field">
+            <label>Google Business Profile URL</label>
+            <input class="input" id="drGbpUrl" type="url" value="${escapeHtml(gbpUrl)}" placeholder="https://maps.google.com/..." />
+          </div>
+
+          <div class="field">
+            <label>Social / DM Link (Facebook / Instagram)</label>
+            <input class="input" id="drSocialUrl" type="url" value="${escapeHtml(socialUrl)}" placeholder="https://instagram.com/..." />
+          </div>
+
+          <div class="field">
+            <label>Notes / Audit PDF URL</label>
+            <textarea class="textarea" id="drNotes" style="min-height: 75px;" placeholder="Call notes, redesign ideas, or Google Doc PDF audit link...">${escapeHtml(lead.notes)}</textarea>
+          </div>
+        `;
+
+        document.getElementById('drawerFooter').innerHTML = `
+          <button class="btn btn-danger-ghost btn-sm" id="drDeleteLeadBtn">Delete Lead</button>
+          <div class="flex-wrap">
+            ${!lead.inPipeline ? `<button class="btn btn-secondary btn-sm" id="drSendPipeBtn">+ Send to Pipeline</button>` : ''}
+            <button class="btn btn-primary btn-sm" id="drSaveBtn">Save Changes</button>
+          </div>
+        `;
+
+        const openerEl = document.getElementById('drOpener');
+        openerEl.addEventListener('input', () => {
+          const w = countWords(openerEl.value);
+          const wc = document.getElementById('drWordCount');
+          wc.textContent = `${w} / 100 words`;
+          wc.classList.toggle('over', w > 100);
+        });
+
+        document.getElementById('drCopySubjectBtn').onclick = () => {
+          navigator.clipboard.writeText(document.getElementById('drSubject').value);
+          showToast('Subject copied to clipboard.');
+        };
+        document.getElementById('drCopyBodyBtn').onclick = () => {
+          navigator.clipboard.writeText(document.getElementById('drOpener').value);
+          showToast('Email body copied to clipboard.');
+        };
+        document.getElementById('drFollowUp2Btn').onclick = () => {
+          const ownerFirst = (document.getElementById('drOwner').value.trim().split(' ')[0] || 'there');
+          const rawIssue = lead.improvements ? lead.improvements.replace(/[-–—]/g, ' ') : 'a couple quick mobile updates on your site';
+          const issueSnippet = rawIssue.charAt(0).toLowerCase() + rawIssue.slice(1);
+          const followUpText = `Hi ${ownerFirst},\n\nJust floating my earlier note back up in case it got buried. I still think fixing ${issueSnippet} would help ${lead.business} capture more local inquiries without changing how you already run things.\n\nNo rush at all, just let me know if you want me to send over the quick one page breakdown.\n\nLook forward to hearing back from you,\n${resolvePlaceholders('{{your_name}}\n{{business_name}}', lead)}`;
+          openerEl.value = followUpText;
+          openerEl.dispatchEvent(new Event('input'));
+          showToast('Follow-Up #2 drafted.');
+        };
+
+        document.getElementById('drSaveBtn').onclick = () => {
+          lead.subject = document.getElementById('drSubject').value;
+          lead.opener = document.getElementById('drOpener').value;
+          lead.group = document.getElementById('drGroup').value;
+          if (lead.group === 'Inspiration') lead.isInspirationSaved = true;
+          lead.dealValue = Number(document.getElementById('drDealValue').value) || 0;
+          lead.status = document.getElementById('drStatus').value;
+          lead.followUpDate = document.getElementById('drFollowUpDate').value;
+          lead.owner.value = document.getElementById('drOwner').value;
+          lead.email.value = document.getElementById('drEmail').value;
+          lead.phone.value = document.getElementById('drPhone').value;
+          lead.website = cleanExternalUrl(document.getElementById('drWebsite').value);
+          lead.gbpUrl = cleanExternalUrl(document.getElementById('drGbpUrl').value);
+          lead.socialUrl = cleanExternalUrl(document.getElementById('drSocialUrl').value);
+          lead.notes = document.getElementById('drNotes').value;
+          saveState();
+          renderAll();
+          closeDrawer();
+          showToast('Lead updated.');
+        };
+
+        const sendPipeBtn = document.getElementById('drSendPipeBtn');
+        if (sendPipeBtn) {
+          sendPipeBtn.onclick = () => {
+            lead.inPipeline = true;
+            document.getElementById('drSaveBtn').click();
+          };
+        }
+
+        document.getElementById('drDeleteLeadBtn').onclick = () => {
+          if (!confirm(`Delete "${lead.business}" from LeadRadar?`)) return;
+          state.leads = state.leads.filter(item => item.id !== lead.id);
+          saveState();
+          renderAll();
+          closeDrawer();
+          showToast(`Deleted ${lead.business}.`);
+        };
+
+        openDrawerShell();
+      }
+
+      function openAddLeadDrawer() {
+        document.getElementById('drawerTitle').textContent = 'Add Single Lead';
+        document.getElementById('drawerSubtitle').textContent = 'Manually log a local business or design inspiration site.';
+
+        document.getElementById('drawerBody').innerHTML = `
+          <div class="field">
+            <label>Business Name *</label>
+            <input class="input" id="newBiz" type="text" placeholder="e.g., Newark Family Dental" />
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label>City, State</label>
+              <input class="input" id="newCity" type="text" placeholder="e.g., Newark, DE" />
+            </div>
+            <div class="field">
+              <label>Industry</label>
+              <input class="input" id="newIndustry" type="text" placeholder="e.g., Auto Repair" />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label>Group</label>
+              <select class="select" id="newGroup">
+                <option value="A">A · Outdated Design</option>
+                <option value="B">B · Alive but Invisible</option>
+                <option value="Inspiration">Inspiration · Good Site</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Estimated Deal Value ($)</label>
+              <input class="input" id="newDeal" type="number" placeholder="750" />
+            </div>
+          </div>
+          <div class="field">
+            <label>Website URL</label>
+            <input class="input" id="newWebsite" type="url" placeholder="https://..." />
+          </div>
+          <div class="field">
+            <label>Google Business Profile URL</label>
+            <input class="input" id="newGbp" type="url" placeholder="https://maps.google.com/..." />
+          </div>
+          <div class="field">
+            <label>Social / DM Link</label>
+            <input class="input" id="newSocial" type="url" placeholder="https://instagram.com/..." />
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label>Owner Name</label>
+              <input class="input" id="newOwner" type="text" placeholder="Owner" />
+            </div>
+            <div class="field">
+              <label>Phone</label>
+              <input class="input" id="newPhone" type="text" />
+            </div>
+          </div>
+          <div class="field">
+            <label>Email</label>
+            <input class="input" id="newEmail" type="email" />
+          </div>
+          <div class="field">
+            <label>Strengths</label>
+            <input class="input" id="newStrengths" type="text" placeholder="e.g., 4.9 stars on Google with 80+ reviews" />
+          </div>
+          <div class="field">
+            <label>Improvements / Audit Note</label>
+            <textarea class="textarea" id="newImprovements" style="min-height: 70px;" placeholder="e.g., Contact form is broken on mobile and no SSL"></textarea>
+          </div>
+        `;
+
+        document.getElementById('drawerFooter').innerHTML = `
+          <span></span>
+          <button class="btn btn-primary btn-sm" id="createManualLeadBtn">Save Lead</button>
+        `;
+
+        document.getElementById('createManualLeadBtn').onclick = () => {
+          const biz = document.getElementById('newBiz').value.trim();
+          if (!biz) {
+            showToast('Business name is required.');
+            return;
+          }
+          const grp = document.getElementById('newGroup').value;
+          const imp = document.getElementById('newImprovements').value.trim();
+          const newLead = normalizeLeadRecord({
+            business: biz,
+            city: document.getElementById('newCity').value.trim(),
+            industry: document.getElementById('newIndustry').value.trim(),
+            website: document.getElementById('newWebsite').value.trim(),
+            gbpUrl: document.getElementById('newGbp').value.trim(),
+            socialUrl: document.getElementById('newSocial').value.trim(),
+            group: grp,
+            isBestSix: false,
+            strengths: document.getElementById('newStrengths').value.trim(),
+            improvements: imp,
+            dealValue: Number(document.getElementById('newDeal').value) || 0,
+            subject: `Quick question about ${biz} website`,
+            opener: `Hi {{owner}},\n\nI was looking at ${biz} online and noticed ${imp || 'a few quick opportunities to make your site easier to use on mobile'}.\n\n{{offer_line}}\n\nLook forward to hearing back from you,\n{{your_name}}\n{{business_name}}\n{{signature}}`,
+            owner: { value: document.getElementById('newOwner').value.trim() || 'Owner', unverified: false },
+            email: { value: document.getElementById('newEmail').value.trim(), unverified: false },
+            phone: { value: document.getElementById('newPhone').value.trim(), unverified: false }
+          }, 'manual');
+
+          state.leads.unshift(newLead);
+          saveState();
+          renderAll();
+          closeDrawer();
+          showToast(newLead.isDuplicate ? 'Lead added (duplicate flagged).' : 'Lead added.');
+        };
+
+        openDrawerShell();
+      }
+
+      function openGuideDrawer() {
+        document.getElementById('drawerTitle').textContent = 'LeadRadar Quick Guide';
+        document.getElementById('drawerSubtitle').textContent = 'Command Center & Mobile Workflow';
+        document.getElementById('drawerBody').innerHTML = `
+          <div class="card-subtle mb-3">
+            <div class="step-num">1. DASHBOARD COMMAND CENTER</div>
+            <p class="text-sm">Track your daily email goal, open pipeline value, overdue follow-ups, and Best 6 prospects at a glance from the <strong>Dashboard</strong> home view.</p>
+          </div>
+          <div class="card-subtle mb-3">
+            <div class="step-num">2. SCAN &amp; IMPORT</div>
+            <p class="text-sm">Choose a city and industry niche on the <strong>Scan</strong> tab, copy the research prompt, run it in Gemini or Claude, and paste the returned JSON array back into the box.</p>
+          </div>
+          <div class="card-subtle mb-3">
+            <div class="step-num">3. VERIFY, INSPIRE &amp; MASS CLEANUP</div>
+            <p class="text-sm">Confirm <strong>UNVERIFIED</strong> contacts with one tap, bookmark strong sites with <strong>☆ Inspire</strong>, or check multiple cards/rows to mass-delete or move leads to your Pipeline.</p>
+          </div>
+          <div class="card-subtle">
+            <div class="step-num">4. PIPELINE &amp; GOOGLE SHEET SYNC</div>
+            <p class="text-sm">Copy subjects and openers separately in the drawer, log your daily sent emails, and export your 9-column CSV (or push via Apps Script) to update <strong>Delva Web Design Lead List</strong>.</p>
+          </div>
+        `;
+        document.getElementById('drawerFooter').innerHTML = `
+          <span></span>
+          <button class="btn btn-primary btn-sm" id="guideDoneBtn">Got It</button>
+        `;
+        document.getElementById('guideDoneBtn').onclick = closeDrawer;
+        openDrawerShell();
+      }
+
+      function openDrawerShell() {
+        document.getElementById('drawerBackdrop').classList.add('open');
+        document.getElementById('leadDrawer').classList.add('open');
+      }
+
+      function closeDrawer() {
+        document.getElementById('drawerBackdrop').classList.remove('open');
+        document.getElementById('leadDrawer').classList.remove('open');
+      }
+
+      function switchView(viewName) {
+        activeView = viewName;
+        document.querySelectorAll('[data-view]').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.view === viewName);
+        });
+        document.querySelectorAll('.view-section').forEach(sec => {
+          sec.classList.toggle('active', sec.id === 'view-' + viewName);
+        });
+        const mobTitle = document.getElementById('mobileHeaderTitle');
+        if (mobTitle) mobTitle.textContent = VIEW_TITLES[viewName] || 'LeadRadar';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        renderAll();
+      }
+
+      function renderAll() {
+        updateNavCounts();
+        renderDashboardView();
+        renderScanSummary();
+        renderLeadsView();
+        renderPipelineView();
+        renderSettingsView();
+      }
+
+      // ---------- Event Listeners ----------
+      document.querySelectorAll('[data-view]').forEach(btn => {
+        btn.addEventListener('click', () => switchView(btn.dataset.view));
+      });
+
+      document.body.addEventListener('click', e => {
+        const jumpBtn = e.target.closest('[data-jump-view]');
+        if (jumpBtn) {
+          switchView(jumpBtn.dataset.jumpView);
+          return;
+        }
+        const batchBtn = e.target.closest('[data-open-batch]');
+        if (batchBtn) {
+          selectedBatchId = batchBtn.dataset.openBatch;
+          switchView('leads');
+          return;
+        }
+        const openBtn = e.target.closest('[data-open-drawer]');
+        if (openBtn) {
+          openLeadDrawer(openBtn.dataset.openDrawer);
+          return;
+        }
+        const delBtn = e.target.closest('[data-delete-lead]');
+        if (delBtn) {
+          deleteLeadById(delBtn.dataset.deleteLead);
+          return;
+        }
+        const pipeBtn = e.target.closest('[data-send-pipe]');
+        if (pipeBtn) {
+          const lead = state.leads.find(l => l.id === pipeBtn.dataset.sendPipe);
+          if (lead) {
+            lead.inPipeline = true;
+            saveState();
+            renderAll();
+            showToast(`${lead.business} sent to Pipeline.`);
+          }
+          return;
+        }
+        const inspBtn = e.target.closest('[data-toggle-inspire]');
+        if (inspBtn) {
+          const lead = state.leads.find(l => l.id === inspBtn.dataset.toggleInspire);
+          if (lead) {
+            lead.isInspirationSaved = !lead.isInspirationSaved;
+            saveState();
+            renderAll();
+            showToast(lead.isInspirationSaved ? 'Saved to Inspiration.' : 'Removed from Inspiration.');
+          }
+        }
+      });
+
+      document.getElementById('railOpenGuideBtn').addEventListener('click', openGuideDrawer);
+      document.getElementById('mobileOpenGuideBtn').addEventListener('click', openGuideDrawer);
+      document.getElementById('hideGuideBtn').addEventListener('click', () => {
+        state.settings.hideGuide = true;
+        saveState();
+        renderSettingsView();
+      });
+
+      document.getElementById('railSheetStatus').addEventListener('click', () => {
+        if (state.settings.sheetWebhookUrl) pushNewPipelineLeadsToSheet();
+        else switchView('settings');
+      });
+      document.getElementById('mobileSheetStatus').addEventListener('click', () => {
+        if (state.settings.sheetWebhookUrl) pushNewPipelineLeadsToSheet();
+        else switchView('settings');
+      });
+
+      document.getElementById('dashLogSentBtn').addEventListener('click', logSentEmailToday);
+      document.getElementById('railLogSentBtn').addEventListener('click', logSentEmailToday);
+      document.getElementById('logSentTodayBtn').addEventListener('click', logSentEmailToday);
+      document.getElementById('dashExportSheetCsvBtn').addEventListener('click', exportGoogleSheetCsv);
+
+      document.querySelectorAll('[data-scan-mode]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          scanMode = btn.dataset.scanMode;
+          document.querySelectorAll('[data-scan-mode]').forEach(b => b.classList.toggle('active', b === btn));
+          document.getElementById('scanPlaceFields').classList.toggle('hidden', scanMode !== 'place');
+          document.getElementById('scanCustomListFields').classList.toggle('hidden', scanMode !== 'custom');
+        });
+      });
+
+      document.getElementById('scanIndustrySelect').addEventListener('change', e => {
+        document.getElementById('customIndustryWrap').classList.toggle('hidden', e.target.value !== '__custom__');
+      });
+
+      document.getElementById('copyPromptBtn').addEventListener('click', () => {
+        const prompt = buildResearchPrompt();
+        navigator.clipboard.writeText(prompt);
+        showToast('Research prompt copied! Paste it into Gemini or Claude.');
+      });
+
+      document.getElementById('importJsonBtn').addEventListener('click', importJsonArray);
+      document.getElementById('csvImportInput').addEventListener('change', e => {
+        if (e.target.files && e.target.files[0]) handleCsvUpload(e.target.files[0]);
+      });
+
+      document.querySelectorAll('#leadFilterPills .seg-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          leadFilter = btn.dataset.filter;
+          document.querySelectorAll('#leadFilterPills .seg-btn').forEach(b => b.classList.toggle('active', b === btn));
+          renderLeadsView();
+        });
+      });
+
+      document.querySelectorAll('#layoutToggle .seg-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          leadLayout = btn.dataset.layout;
+          renderLeadsView();
+        });
+      });
+
+      document.getElementById('batchSelect').addEventListener('change', e => {
+        selectedBatchId = e.target.value;
+        renderLeadsView();
+      });
+
+      document.getElementById('deleteBatchBtn').addEventListener('click', deleteSelectedBatch);
+      document.getElementById('deleteFilteredBtn').addEventListener('click', () => {
+        const filtered = getFilteredLeads();
+        const ids = new Set(filtered.map(l => l.id));
+        massDeleteLeads(ids, 'filtered');
+      });
+
+      document.getElementById('leadsSearchInput').addEventListener('input', renderLeadsView);
+      document.getElementById('leadsSortSelect').addEventListener('change', renderLeadsView);
+      document.getElementById('openAddLeadBtn').addEventListener('click', openAddLeadDrawer);
+
+      document.getElementById('selectAllVisibleLeadsBtn').addEventListener('click', () => {
+        getFilteredLeads().forEach(l => selectedLeadIds.add(l.id));
+        renderLeadsView();
+      });
+      document.getElementById('clearLeadSelectionBtn').addEventListener('click', () => {
+        selectedLeadIds.clear();
+        renderLeadsView();
+      });
+      document.getElementById('bulkSendPipeBtn').addEventListener('click', () => {
+        let moved = 0;
+        state.leads.forEach(l => {
+          if (selectedLeadIds.has(l.id) && !l.inPipeline) {
+            l.inPipeline = true;
+            moved++;
+          }
+        });
+        selectedLeadIds.clear();
+        saveState();
+        renderAll();
+        showToast(moved > 0 ? `Sent ${moved} lead(s) to Pipeline.` : 'Selected leads were already in Pipeline.');
+      });
+      document.getElementById('bulkDeleteLeadsBtn').addEventListener('click', () => {
+        massDeleteLeads(selectedLeadIds, 'selected');
+      });
+
+      document.getElementById('leadsContainer').addEventListener('change', e => {
+        if (e.target.id === 'tableSelectAllLeads') {
+          const visible = getFilteredLeads();
+          if (e.target.checked) visible.forEach(l => selectedLeadIds.add(l.id));
+          else visible.forEach(l => selectedLeadIds.delete(l.id));
+          renderLeadsView();
+          return;
+        }
+        const selChk = e.target.closest('[data-select-lead]');
+        if (selChk) {
+          const id = selChk.dataset.selectLead;
+          if (selChk.checked) selectedLeadIds.add(id);
+          else selectedLeadIds.delete(id);
+          renderLeadsView();
+          return;
+        }
+        const chk = e.target.closest('[data-verify-lead]');
+        if (chk) {
+          const lead = state.leads.find(l => l.id === chk.dataset.verifyLead);
+          const field = chk.dataset.verifyField;
+          if (lead && lead[field]) {
+            lead[field].unverified = false;
+            saveState();
+            renderLeadsView();
+            showToast(`${field.toUpperCase()} marked confirmed.`);
+          }
+        }
+      });
+
+      // Pipeline Listeners
+      document.querySelectorAll('#pipeStatusFilter .seg-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          pipeStatusFilter = btn.dataset.pstatus;
+          document.querySelectorAll('#pipeStatusFilter .seg-btn').forEach(b => b.classList.toggle('active', b === btn));
+          renderPipelineView();
+        });
+      });
+
+      document.getElementById('pipeGroupFilter').addEventListener('change', e => {
+        pipeGroupFilter = e.target.value;
+        renderPipelineView();
+      });
+
+      document.getElementById('pipeSearchInput').addEventListener('input', renderPipelineView);
+
+      document.getElementById('selectAllVisiblePipeBtn').addEventListener('click', () => {
+        getFilteredPipelineLeads().forEach(l => selectedPipeIds.add(l.id));
+        renderPipelineView();
+      });
+      document.getElementById('clearPipeSelectionBtn').addEventListener('click', () => {
+        selectedPipeIds.clear();
+        renderPipelineView();
+      });
+      document.getElementById('bulkRemovePipeBtn').addEventListener('click', () => {
+        const count = selectedPipeIds.size;
+        if (count === 0) return;
+        state.leads.forEach(l => {
+          if (selectedPipeIds.has(l.id)) l.inPipeline = false;
+        });
+        selectedPipeIds.clear();
+        saveState();
+        renderAll();
+        showToast(`Removed ${count} lead(s) from Pipeline.`);
+      });
+      document.getElementById('bulkDeletePipeLeadsBtn').addEventListener('click', () => {
+        massDeleteLeads(selectedPipeIds, 'selected pipeline');
+      });
+
+      document.getElementById('pushSheetBtn').addEventListener('click', pushNewPipelineLeadsToSheet);
+      document.getElementById('pushSheetSettingsBtn').addEventListener('click', pushNewPipelineLeadsToSheet);
+      document.getElementById('pullSheetBtn').addEventListener('click', pullLeadsFromSheet);
+
+      document.getElementById('exportSheetCsvBtn').addEventListener('click', exportGoogleSheetCsv);
+      document.getElementById('exportSheetCsvSettingsBtn').addEventListener('click', exportGoogleSheetCsv);
+      document.getElementById('exportFullBackupBtn').addEventListener('click', exportFullCsvBackup);
+
+      document.getElementById('pipelineContainer').addEventListener('click', e => {
+        const remBtn = e.target.closest('[data-remove-pipe]');
+        if (remBtn) {
+          const lead = state.leads.find(l => l.id === remBtn.dataset.removePipe);
+          if (lead) {
+            lead.inPipeline = false;
+            selectedPipeIds.delete(lead.id);
+            saveState();
+            renderAll();
+            showToast('Removed from Pipeline.');
+          }
+        }
+      });
+
+      document.getElementById('pipelineContainer').addEventListener('change', e => {
+        if (e.target.id === 'tableSelectAllPipe') {
+          const visible = getFilteredPipelineLeads();
+          if (e.target.checked) visible.forEach(l => selectedPipeIds.add(l.id));
+          else visible.forEach(l => selectedPipeIds.delete(l.id));
+          renderPipelineView();
+          return;
+        }
+        const selChk = e.target.closest('[data-select-pipe]');
+        if (selChk) {
+          const id = selChk.dataset.selectPipe;
+          if (selChk.checked) selectedPipeIds.add(id);
+          else selectedPipeIds.delete(id);
+          renderPipelineView();
+          return;
+        }
+        const statusSel = e.target.closest('[data-pipe-status]');
+        if (statusSel) {
+          const lead = state.leads.find(l => l.id === statusSel.dataset.pipeStatus);
+          if (lead) {
+            lead.status = statusSel.value;
+            saveState();
+            renderPipelineView();
+            renderDashboardView();
+          }
+          return;
+        }
+        const dateInp = e.target.closest('[data-pipe-date]');
+        if (dateInp) {
+          const lead = state.leads.find(l => l.id === dateInp.dataset.pipeDate);
+          if (lead) {
+            lead.followUpDate = dateInp.value;
+            saveState();
+            renderPipelineView();
+            renderDashboardView();
+          }
+          return;
+        }
+        const valInp = e.target.closest('[data-pipe-val]');
+        if (valInp) {
+          const lead = state.leads.find(l => l.id === valInp.dataset.pipeVal);
+          if (lead) {
+            lead.dealValue = Number(valInp.value) || 0;
+            saveState();
+            renderPipelineView();
+            renderDashboardView();
+          }
+        }
+      });
+
+      // Settings Listeners
+      document.getElementById('fillDelvaBtn').addEventListener('click', () => {
+        document.getElementById('setYourName').value = 'Kris';
+        document.getElementById('setBusinessName').value = 'Delva Web Design';
+        document.getElementById('setOfferLine').value = 'Happy to send over a quick one page breakdown showing how this would look on mobile if you are open to taking a look.';
+        document.getElementById('setSignature').value = 'delvawebdesign.com | Newark, DE';
+      });
+
+      document.getElementById('saveSettingsBtn').addEventListener('click', () => {
+        state.settings.yourName = document.getElementById('setYourName').value;
+        state.settings.businessName = document.getElementById('setBusinessName').value;
+        state.settings.offerLine = document.getElementById('setOfferLine').value;
+        state.settings.signature = document.getElementById('setSignature').value;
+        state.settings.dailyTarget = Number(document.getElementById('setDailyTarget').value) || 5;
+        state.settings.sheetWebhookUrl = document.getElementById('setSheetWebhookUrl').value.trim();
+        state.settings.sheetSecret = document.getElementById('setSheetSecret').value.trim() || 'delva-radar-2026';
+
+        saveState();
+        renderAll();
+        showToast('Settings saved.');
+      });
+
+      document.getElementById('saveSheetSettingsBtn').addEventListener('click', () => {
+        state.settings.sheetWebhookUrl = document.getElementById('setSheetWebhookUrl').value.trim();
+        state.settings.sheetSecret = document.getElementById('setSheetSecret').value.trim() || 'delva-radar-2026';
+        saveState();
+        renderAll();
+        showToast('Google Sheet connection saved.');
+      });
+
+      document.getElementById('clearAllDataBtn').addEventListener('click', () => {
+        if (confirm('Clear all leads, batches, and settings stored locally in this browser?')) {
+          localStorage.removeItem(STORAGE_KEY);
+          localStorage.removeItem('leadradar_state_v2');
+          selectedLeadIds.clear();
+          selectedPipeIds.clear();
+          state = structuredClone(defaultState);
+          renderAll();
+          showToast('Local data cleared.');
+        }
+      });
+
+      document.getElementById('closeDrawerBtn').addEventListener('click', closeDrawer);
+      document.getElementById('drawerBackdrop').addEventListener('click', closeDrawer);
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') closeDrawer();
+      });
+
+      let lastIsMobile = window.innerWidth < 760;
+      window.addEventListener('resize', () => {
+        const nowMobile = window.innerWidth < 760;
+        if (nowMobile !== lastIsMobile) {
+          lastIsMobile = nowMobile;
+          renderPipelineView();
+        }
+      });
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
