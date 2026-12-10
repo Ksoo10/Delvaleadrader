@@ -405,6 +405,10 @@
         background: var(--ink-darkest);
         color: #FFFFFF;
       }
+      .badge-sheet {
+        background: var(--accent-agave-soft);
+        color: var(--accent-agave);
+      }
 
       .unverified-chip {
         display: inline-flex;
@@ -814,9 +818,9 @@
       </nav>
 
       <div class="header-actions">
-        <button class="sync-pill" id="headerSyncBtn" title="Click to pull latest from GitHub Gist">
+        <button class="sync-pill" id="headerSheetStatus" title="Push new Pipeline leads to Google Sheet or open Settings">
           <span class="sync-dot"></span>
-          <span id="headerSyncLabel">Local Only</span>
+          <span id="headerSheetLabel">Sheet Not Linked</span>
         </button>
         <button class="btn btn-ghost btn-sm" id="openGuideBtn">? Guide</button>
       </div>
@@ -831,14 +835,14 @@
         <div class="flex-between">
           <div>
             <h3 style="font-size: 15px;">How LeadRadar Works</h3>
-            <p class="text-xs text-muted">Four quick steps from local search to booked website redesigns.</p>
+            <p class="text-xs text-muted">Four quick steps from local search to your Delva Web Design Lead List Google Sheet.</p>
           </div>
           <button class="btn btn-ghost btn-sm" id="hideGuideBtn">Hide Guide</button>
         </div>
         <div class="steps-grid">
           <div class="step-item">
             <div class="step-num">STEP 1 · SETTINGS</div>
-            <p class="text-xs">Add your name, agency name, offer line, and signature (or use placeholders until ready).</p>
+            <p class="text-xs">Add your sender info (or keep placeholders). Optionally paste your Apps Script Web App URL for 1-click Google Sheet sync.</p>
           </div>
           <div class="step-item">
             <div class="step-num">STEP 2 · RESEARCH PROMPT</div>
@@ -849,8 +853,8 @@
             <p class="text-xs">Paste the returned JSON array back here. Confirm unverified contacts and bookmark great sites for inspiration.</p>
           </div>
           <div class="step-item">
-            <div class="step-num">STEP 4 · PIPELINE</div>
-            <p class="text-xs">Send top prospects to your Pipeline, copy tailored subjects and openers, and track follow-up dates.</p>
+            <div class="step-num">STEP 4 · PIPELINE & SHEET</div>
+            <p class="text-xs">Move prospects to Pipeline, copy subjects and openers, and push or export CSV rows directly into your Google Sheet.</p>
           </div>
         </div>
       </div>
@@ -969,7 +973,7 @@
           <div class="flex-wrap">
             <button class="btn btn-primary" id="importJsonBtn">Parse & Import JSON</button>
             <label class="btn btn-secondary" style="cursor: pointer;">
-              Import CSV Backup
+              Import CSV (Sheet or Backup)
               <input type="file" id="csvImportInput" accept=".csv" class="hidden" />
             </label>
           </div>
@@ -1036,11 +1040,12 @@
       <div class="page-header">
         <div>
           <h1 class="page-title">Outreach Pipeline</h1>
-          <p class="page-subtitle">Track active cold email conversations, follow-up dates, and estimated project value.</p>
+          <p class="page-subtitle">Track active cold email conversations, follow-up dates, and sync rows to your Google Sheet.</p>
         </div>
         <div class="flex-wrap">
+          <button class="btn btn-agave btn-sm" id="pushSheetBtn">Push New to Google Sheet</button>
+          <button class="btn btn-secondary btn-sm" id="exportSheetCsvBtn">Export CSV for Google Sheet</button>
           <button class="btn btn-secondary btn-sm" id="logSentTodayBtn">+1 Email Sent Today</button>
-          <button class="btn btn-secondary btn-sm" id="exportCsvBtn">Export CSV Backup</button>
         </div>
       </div>
 
@@ -1091,8 +1096,8 @@
     <section id="view-settings" class="view-section">
       <div class="page-header">
         <div>
-          <h1 class="page-title">Settings & Cloud Sync</h1>
-          <p class="page-subtitle">Configure your outreach placeholders and optional cross-device GitHub Gist storage.</p>
+          <h1 class="page-title">Settings & Google Sheet Sync</h1>
+          <p class="page-subtitle">Configure your outreach placeholders and connect your Delva Web Design Lead List spreadsheet.</p>
         </div>
       </div>
 
@@ -1129,31 +1134,33 @@
         </div>
 
         <div class="card">
-          <h2 style="font-size: 16px;" class="mb-2">Cross-Device Cloud Sync (Optional GitHub Gist)</h2>
+          <h2 style="font-size: 16px;" class="mb-2">Google Sheet Connection (Apps Script)</h2>
           <p class="text-xs text-muted mb-3">
-            Leave blank to run 100% locally in your browser. If connected later, your token stays strictly in localStorage and is never uploaded.
+            Maps directly to your <strong>Delva Web Design Lead List</strong> 9 columns (<code>Business Name</code>, <code>Main POC Name</code>, <code>Website URL</code>, <code>Google Business Profile</code>, <code>Phone</code>, <code>Industry</code>, <code>Status</code>, <code>Date Sent</code>, <code>Notes / Audit URL</code>).
           </p>
 
           <div class="field">
-            <label for="setGithubToken">GitHub Personal Access Token (Classic — <code>gist</code> scope)</label>
-            <input class="input" id="setGithubToken" type="password" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" />
+            <label for="setSheetWebhookUrl">Google Apps Script Web App URL</label>
+            <input class="input" id="setSheetWebhookUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
           </div>
           <div class="field">
-            <label for="setGistId">Private Gist ID</label>
-            <input class="input" id="setGistId" type="text" placeholder="Auto-filled when created, or paste ID from other device" />
+            <label for="setSheetSecret">Sync Secret Key</label>
+            <input class="input" id="setSheetSecret" type="text" value="delva-radar-2026" />
           </div>
 
           <div class="flex-wrap mt-3">
-            <button class="btn btn-primary btn-sm" id="createGistBtn">Create & Connect New Private Gist</button>
-            <button class="btn btn-secondary btn-sm" id="pushGistBtn">Push Local to Cloud</button>
-            <button class="btn btn-agave btn-sm" id="pullGistBtn">Pull Cloud to Device</button>
+            <button class="btn btn-primary btn-sm" id="saveSheetSettingsBtn">Save Sheet Connection</button>
+            <button class="btn btn-agave btn-sm" id="pushSheetSettingsBtn">Push New Pipeline Leads</button>
+            <button class="btn btn-secondary btn-sm" id="pullSheetBtn">Pull Existing Rows from Sheet</button>
           </div>
 
           <hr style="border: none; border-top: 1px solid var(--border-sand); margin: var(--sp-5) 0;" />
 
-          <h3 style="font-size: 14px;" class="mb-2">Local Backups & Reset</h3>
+          <h3 style="font-size: 14px;" class="mb-2">CSV Export & Local Reset</h3>
+          <p class="text-xs text-muted mb-3">Use <strong>Export CSV for Google Sheet</strong> to download a 9-column CSV you can append directly via <em>File → Import</em> in Google Sheets.</p>
           <div class="flex-wrap">
-            <button class="btn btn-secondary btn-sm" id="exportCsvSettingsBtn">Export CSV Backup</button>
+            <button class="btn btn-secondary btn-sm" id="exportSheetCsvSettingsBtn">Export CSV for Google Sheet</button>
+            <button class="btn btn-secondary btn-sm" id="exportFullBackupBtn">Export Full App Backup</button>
             <button class="btn btn-ghost btn-sm" style="color: var(--accent-danger);" id="clearAllDataBtn">Clear Local Data</button>
           </div>
         </div>
@@ -1183,9 +1190,7 @@
 
   <script>
     (() => {
-      const STORAGE_KEY = 'leadradar_state_v2';
-      const GIST_CRED_KEY = 'leadradar_gist_creds_v1';
-      const GIST_FILENAME = 'leadradar-data.json';
+      const STORAGE_KEY = 'leadradar_state_v3';
 
       const defaultState = {
         settings: {
@@ -1194,7 +1199,9 @@
           offerLine: '',
           signature: '',
           dailyTarget: 5,
-          hideGuide: false
+          hideGuide: false,
+          sheetWebhookUrl: '',
+          sheetSecret: 'delva-radar-2026'
         },
         batches: [],
         leads: [],
@@ -1202,7 +1209,6 @@
       };
 
       let state = loadLocalState();
-      let gistCreds = loadGistCreds();
       let activeView = 'scan';
       let scanMode = 'place';
       let leadFilter = 'all';
@@ -1210,19 +1216,19 @@
       let selectedBatchId = 'all';
       let pipeStatusFilter = 'all';
       let pipeGroupFilter = 'all';
-      let syncTimer = null;
 
-      // ---------- Persistence & Cloud Sync ----------
+      // ---------- Persistence ----------
       function loadLocalState() {
         try {
-          const raw = localStorage.getItem(STORAGE_KEY);
+          const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('leadradar_state_v2');
           if (!raw) return structuredClone(defaultState);
           const parsed = JSON.parse(raw);
           const leads = Array.isArray(parsed.leads) ? parsed.leads.map(l => ({
             ...l,
             owner: typeof l.owner === 'object' && l.owner !== null ? l.owner : { value: String(l.owner || 'Owner'), unverified: true },
             email: typeof l.email === 'object' && l.email !== null ? l.email : { value: String(l.email || ''), unverified: true },
-            phone: typeof l.phone === 'object' && l.phone !== null ? l.phone : { value: String(l.phone || ''), unverified: true }
+            phone: typeof l.phone === 'object' && l.phone !== null ? l.phone : { value: String(l.phone || ''), unverified: true },
+            syncedToSheet: Boolean(l.syncedToSheet)
           })) : [];
           return {
             settings: { ...defaultState.settings, ...(parsed.settings || {}) },
@@ -1235,149 +1241,146 @@
         }
       }
 
-      function loadGistCreds() {
-        try {
-          const raw = localStorage.getItem(GIST_CRED_KEY);
-          return raw ? JSON.parse(raw) : { token: '', gistId: '' };
-        } catch {
-          return { token: '', gistId: '' };
-        }
-      }
-
-      function saveGistCreds() {
-        try {
-          localStorage.setItem(GIST_CRED_KEY, JSON.stringify(gistCreds));
-        } catch (err) {
-          console.warn('Unable to save Gist credentials to localStorage:', err);
-        }
-      }
-
-      function saveState(skipCloud = false) {
+      function saveState() {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        } catch (err) {
+        } catch {
           showToast('Warning: Browser storage full or disabled.');
         }
         updateNavCounts();
-        if (!skipCloud && gistCreds.token && gistCreds.gistId) {
-          setSyncStatus('syncing', 'Syncing...');
-          clearTimeout(syncTimer);
-          syncTimer = setTimeout(() => {
-            pushToGist(true);
-          }, 1200);
+        updateHeaderSheetStatus();
+      }
+
+      function updateHeaderSheetStatus() {
+        const pill = document.getElementById('headerSheetStatus');
+        const lbl = document.getElementById('headerSheetLabel');
+        if (state.settings.sheetWebhookUrl && state.settings.sheetWebhookUrl.trim()) {
+          pill.className = 'sync-pill synced';
+          lbl.textContent = 'Sheet Connected';
+        } else {
+          pill.className = 'sync-pill';
+          lbl.textContent = 'Sheet Not Linked';
         }
       }
 
-      function setSyncStatus(mode, text) {
-        const btn = document.getElementById('headerSyncBtn');
-        const lbl = document.getElementById('headerSyncLabel');
-        btn.className = 'sync-pill ' + (mode || '');
-        lbl.textContent = text;
-      }
-
-      async function createNewGist() {
-        const token = document.getElementById('setGithubToken').value.trim();
-        if (!token) {
-          showToast('Enter your GitHub Personal Access Token first.');
+      // ---------- Google Sheet Sync (Apps Script) ----------
+      async function pushNewPipelineLeadsToSheet() {
+        const url = (state.settings.sheetWebhookUrl || '').trim();
+        const secret = (state.settings.sheetSecret || 'delva-radar-2026').trim();
+        if (!url) {
+          showToast('Paste your Google Apps Script Web App URL in Settings first.');
+          switchView('settings');
           return;
         }
-        gistCreds.token = token;
-        saveGistCreds();
-        setSyncStatus('syncing', 'Creating Gist...');
+
+        const unsynced = state.leads.filter(l => l.inPipeline && !l.syncedToSheet);
+        if (unsynced.length === 0) {
+          showToast('All Pipeline leads are already synced to your Google Sheet.');
+          return;
+        }
+
+        const pill = document.getElementById('headerSheetStatus');
+        const lbl = document.getElementById('headerSheetLabel');
+        pill.className = 'sync-pill syncing';
+        lbl.textContent = 'Pushing to Sheet...';
 
         try {
-          const res = await fetch('https://api.github.com/gists', {
+          await fetch(url, {
             method: 'POST',
-            headers: {
-              'Authorization': `Bearer ${token}`,
-              'Accept': 'application/vnd.github+json',
-              'Content-Type': 'application/json'
-            },
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: JSON.stringify({
-              description: 'LeadRadar Cloud Sync Data',
-              public: false,
-              files: {
-                [GIST_FILENAME]: {
-                  content: JSON.stringify(state, null, 2)
-                }
-              }
+              secret,
+              leads: unsynced.map(l => ({
+                ...l,
+                dateSent: l.status === 'emailed' ? todayISO() : ''
+              }))
             })
           });
-          if (!res.ok) throw new Error('GitHub API error ' + res.status);
-          const data = await res.json();
-          gistCreds.gistId = data.id;
-          saveGistCreds();
-          document.getElementById('setGistId').value = data.id;
-          setSyncStatus('synced', 'Synced');
-          showToast('Private Gist created & connected!');
-        } catch {
-          setSyncStatus('error', 'Sync Error');
-          showToast('Could not create Gist. Check token gist permission.');
-        }
-      }
 
-      async function pushToGist(silent = false) {
-        if (!gistCreds.token || !gistCreds.gistId) {
-          if (!silent) showToast('Add your GitHub token and Gist ID in Settings first.');
-          return;
-        }
-        setSyncStatus('syncing', 'Syncing...');
-        try {
-          const res = await fetch(`https://api.github.com/gists/${gistCreds.gistId}`, {
-            method: 'PATCH',
-            headers: {
-              'Authorization': `Bearer ${gistCreds.token}`,
-              'Accept': 'application/vnd.github+json',
-              'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-              files: {
-                [GIST_FILENAME]: {
-                  content: JSON.stringify(state, null, 2)
-                }
-              }
-            })
-          });
-          if (!res.ok) throw new Error('GitHub PATCH failed ' + res.status);
-          setSyncStatus('synced', 'Synced');
-          if (!silent) showToast('Pushed local data to GitHub Gist.');
-        } catch {
-          setSyncStatus('error', 'Sync Error');
-          if (!silent) showToast('Cloud push failed. Verify token & Gist ID.');
-        }
-      }
-
-      async function pullFromGist(silent = false) {
-        if (!gistCreds.token || !gistCreds.gistId) {
-          if (!silent) showToast('Add your GitHub token and Gist ID in Settings first.');
-          return;
-        }
-        setSyncStatus('syncing', 'Pulling...');
-        try {
-          const res = await fetch(`https://api.github.com/gists/${gistCreds.gistId}`, {
-            headers: {
-              'Authorization': `Bearer ${gistCreds.token}`,
-              'Accept': 'application/vnd.github+json'
-            }
-          });
-          if (!res.ok) throw new Error('GitHub GET failed ' + res.status);
-          const data = await res.json();
-          const fileObj = data.files && data.files[GIST_FILENAME];
-          if (!fileObj || !fileObj.content) throw new Error('Data file missing in Gist');
-          const remoteState = JSON.parse(fileObj.content);
-          state = {
-            settings: { ...defaultState.settings, ...(remoteState.settings || {}) },
-            batches: Array.isArray(remoteState.batches) ? remoteState.batches : [],
-            leads: Array.isArray(remoteState.leads) ? remoteState.leads : [],
-            dailyLogs: remoteState.dailyLogs || {}
-          };
-          saveState(true);
+          unsynced.forEach(l => { l.syncedToSheet = true; });
+          saveState();
           renderAll();
-          setSyncStatus('synced', 'Synced');
-          if (!silent) showToast('Pulled latest leads from cloud.');
+          showToast(`Sent ${unsynced.length} new Pipeline lead(s) to your Google Sheet!`);
         } catch {
-          setSyncStatus('error', 'Sync Error');
-          if (!silent) showToast('Could not pull from Gist. Check credentials.');
+          pill.className = 'sync-pill error';
+          lbl.textContent = 'Sheet Sync Error';
+          showToast('Could not reach Google Sheet webhook. Check your Web App URL.');
+        }
+      }
+
+      async function pullLeadsFromSheet() {
+        const url = (state.settings.sheetWebhookUrl || '').trim();
+        const secret = (state.settings.sheetSecret || 'delva-radar-2026').trim();
+        if (!url) {
+          showToast('Paste your Google Apps Script Web App URL in Settings first.');
+          return;
+        }
+
+        const pill = document.getElementById('headerSheetStatus');
+        const lbl = document.getElementById('headerSheetLabel');
+        pill.className = 'sync-pill syncing';
+        lbl.textContent = 'Pulling Sheet...';
+
+        try {
+          const sep = url.includes('?') ? '&' : '?';
+          const res = await fetch(`${url}${sep}secret=${encodeURIComponent(secret)}`);
+          const data = await res.json();
+          if (!data.ok || !Array.isArray(data.leads)) {
+            throw new Error(data.error || 'Invalid response from Google Sheet');
+          }
+
+          const existingNames = new Set(state.leads.map(l => l.business.toLowerCase()));
+          const batchId = 'batch_sheet_' + Date.now();
+          let added = 0;
+
+          const reverseStatus = {
+            'prospect': 'new',
+            'cold email': 'emailed',
+            'reply': 'replied',
+            'win': 'won',
+            'no response': 'emailed'
+          };
+
+          data.leads.forEach(row => {
+            if (!row.business || existingNames.has(row.business.toLowerCase())) return;
+            existingNames.add(row.business.toLowerCase());
+            const mappedStatus = reverseStatus[String(row.status || '').toLowerCase()] || 'new';
+            const lead = normalizeLeadRecord({
+              business: row.business,
+              city: row.industry || 'Newark, DE',
+              industry: row.industry || '',
+              website: row.website,
+              gbpUrl: row.gbpUrl,
+              group: row.website ? 'A' : 'B',
+              improvements: row.notes,
+              owner: { value: row.owner || 'Owner', unverified: false },
+              phone: { value: row.phone || '', unverified: false },
+              email: { value: '', unverified: true }
+            }, batchId);
+            lead.inPipeline = true;
+            lead.status = mappedStatus;
+            lead.syncedToSheet = true;
+            lead.notes = row.notes || '';
+            state.leads.push(lead);
+            added++;
+          });
+
+          if (added > 0) {
+            state.batches.unshift({
+              id: batchId,
+              label: `Google Sheet Import — ${new Date().toLocaleDateString()}`,
+              createdAt: todayISO()
+            });
+          }
+
+          saveState();
+          renderAll();
+          showToast(added > 0 ? `Imported ${added} new rows from Google Sheet.` : 'Google Sheet rows are already in LeadRadar.');
+        } catch (err) {
+          pill.className = 'sync-pill error';
+          lbl.textContent = 'Sheet Pull Error';
+          showToast('Pull failed: ' + err.message);
         }
       }
 
@@ -1489,6 +1492,7 @@ Return ONLY a valid JSON array matching this exact schema (no markdown commentar
   {
     "business": "Business Name",
     "city": "${city}",
+    "industry": "Industry Name",
     "website": "https://example.com",
     "gbpUrl": "https://maps.google.com/...",
     "socialUrl": "",
@@ -1523,6 +1527,7 @@ Return ONLY a valid JSON array matching this exact schema (no markdown commentar
   {
     "business": "Business Name",
     "city": "${place}",
+    "industry": "${industry}",
     "website": "https://example.com",
     "gbpUrl": "https://maps.google.com/...",
     "socialUrl": "",
@@ -1542,7 +1547,7 @@ Return ONLY a valid JSON array matching this exact schema (no markdown commentar
 ]`;
       }
 
-      // ---------- JSON & CSV Import ----------
+      // ---------- JSON & CSV Import/Export ----------
       function extractJsonArray(rawText) {
         let cleaned = rawText.trim();
         cleaned = cleaned.replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/i, '').trim();
@@ -1589,6 +1594,7 @@ Return ONLY a valid JSON array matching this exact schema (no markdown commentar
           batchId,
           business: String(item.business || 'Unnamed Business').trim(),
           city: String(item.city || '').trim(),
+          industry: String(item.industry || '').trim(),
           website: String(item.website || '').trim(),
           gbpUrl: String(item.gbpUrl || '').trim(),
           socialUrl: String(item.socialUrl || '').trim(),
@@ -1610,7 +1616,8 @@ Return ONLY a valid JSON array matching this exact schema (no markdown commentar
           status: 'new',
           followUpDate: '',
           dealValue: Number(item.dealValue) || 0,
-          notes: String(item.notes || '').trim()
+          notes: String(item.notes || '').trim(),
+          syncedToSheet: false
         };
       }
 
@@ -1628,9 +1635,9 @@ Return ONLY a valid JSON array matching this exact schema (no markdown commentar
 
           const placeLabel = (arr[0].city || document.getElementById('scanPlaceInput').value || 'Local Scan').trim();
           const sel = document.getElementById('scanIndustrySelect').value;
-          const nicheLabel = sel === '__custom__'
+          const nicheLabel = arr[0].industry || (sel === '__custom__'
             ? (document.getElementById('customIndustryInput').value.trim() || 'Custom Niche')
-            : (sel === 'Mixed Independent Local Businesses' ? 'Mixed' : sel);
+            : (sel === 'Mixed Independent Local Businesses' ? 'Mixed' : sel));
           const dateLabel = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
           const batchId = 'batch_' + Date.now();
           const batchTitle = `${placeLabel} • ${nicheLabel} — ${dateLabel}`;
@@ -1639,6 +1646,7 @@ Return ONLY a valid JSON array matching this exact schema (no markdown commentar
 
           let dupCount = 0;
           arr.forEach(item => {
+            if (!item.industry) item.industry = nicheLabel;
             const lead = normalizeLeadRecord(item, batchId);
             if (lead.isDuplicate) dupCount++;
             state.leads.unshift(lead);
@@ -1655,17 +1663,65 @@ Return ONLY a valid JSON array matching this exact schema (no markdown commentar
         }
       }
 
-      // ---------- CSV Export & Import ----------
-      function exportCsv() {
+      // Export 9-column CSV matching Delva Web Design Lead List exactly
+      function exportGoogleSheetCsv() {
+        const targetLeads = state.leads.filter(l => l.inPipeline || l.group === 'A' || l.group === 'B');
+        if (targetLeads.length === 0) {
+          showToast('No Group A/B or Pipeline leads to export yet.');
+          return;
+        }
+        const statusMap = {
+          new: 'Prospect',
+          emailed: 'Cold Email',
+          replied: 'Reply',
+          won: 'Win'
+        };
         const headers = [
-          'business', 'city', 'website', 'gbpUrl', 'socialUrl', 'group', 'skipReason',
+          'Business Name', 'Main POC Name', 'Website URL', 'Google Business Profile',
+          'Phone', 'Industry', 'Status', 'Date Sent', 'Notes / Audit URL'
+        ];
+        const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+        const rows = targetLeads.map(l => {
+          const noteParts = [];
+          if (l.group) noteParts.push('Group ' + l.group + (l.isBestSix ? ' (Best 6)' : ''));
+          if (l.rating) noteParts.push(`${l.rating} ${l.ratingSource}`);
+          if (l.improvements) noteParts.push(l.improvements);
+          if (l.notes) noteParts.push(l.notes);
+          return [
+            l.business,
+            (l.owner && l.owner.value && l.owner.value !== 'Owner') ? l.owner.value : '',
+            l.website || '',
+            buildGbpFallbackUrl(l),
+            (l.phone && l.phone.value) ? l.phone.value : '',
+            l.industry || l.city || '',
+            statusMap[l.status] || 'Prospect',
+            l.status === 'emailed' ? todayISO() : '',
+            noteParts.join(' | ')
+          ].map(esc).join(',');
+        });
+
+        const csv = [headers.join(','), ...rows].join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `delva-sheet-import-${todayISO()}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast(`Downloaded ${targetLeads.length} rows formatted for your Google Sheet.`);
+      }
+
+      // Full JSON/CSV backup of all fields
+      function exportFullCsvBackup() {
+        const headers = [
+          'business', 'city', 'industry', 'website', 'gbpUrl', 'socialUrl', 'group', 'skipReason',
           'isBestSix', 'isInspirationSaved', 'rating', 'ratingSource', 'strengths', 'improvements',
           'subject', 'opener', 'owner', 'owner_unverified', 'email', 'email_unverified',
           'phone', 'phone_unverified', 'inPipeline', 'status', 'followUpDate', 'dealValue', 'notes'
         ];
         const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
         const rows = state.leads.map(l => [
-          l.business, l.city, l.website, l.gbpUrl, l.socialUrl, l.group, l.skipReason,
+          l.business, l.city, l.industry, l.website, l.gbpUrl, l.socialUrl, l.group, l.skipReason,
           l.isBestSix, l.isInspirationSaved, l.rating, l.ratingSource, l.strengths, l.improvements,
           l.subject, l.opener, l.owner.value, l.owner.unverified, l.email.value, l.email.unverified,
           l.phone.value, l.phone.unverified, l.inPipeline, l.status, l.followUpDate, l.dealValue, l.notes
@@ -1676,10 +1732,10 @@ Return ONLY a valid JSON array matching this exact schema (no markdown commentar
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `leadradar-backup-${todayISO()}.csv`;
+        a.download = `leadradar-full-backup-${todayISO()}.csv`;
         a.click();
         URL.revokeObjectURL(url);
-        showToast('CSV backup downloaded.');
+        showToast('Full backup CSV downloaded.');
       }
 
       function parseCsvLine(line) {
@@ -1717,8 +1773,12 @@ Return ONLY a valid JSON array matching this exact schema (no markdown commentar
           try {
             const text = e.target.result;
             const lines = text.split(/\r?\n/).filter(l => l.trim());
-            if (lines.length < 2) throw new Error('CSV has no data rows.');
-            const headers = parseCsvLine(lines[0]);
+            const headerIdx = lines.findIndex(l => l.includes('Business Name') || l.startsWith('business,'));
+            if (headerIdx === -1 || lines.length <= headerIdx + 1) {
+              throw new Error('Could not find valid CSV headers.');
+            }
+            const headers = parseCsvLine(lines[headerIdx]);
+            const isGoogleSheetFormat = headers.includes('Business Name');
             const batchId = 'batch_csv_' + Date.now();
             state.batches.unshift({
               id: batchId,
@@ -1726,25 +1786,57 @@ Return ONLY a valid JSON array matching this exact schema (no markdown commentar
               createdAt: todayISO()
             });
 
+            const reverseStatus = {
+              'prospect': 'new',
+              'cold email': 'emailed',
+              'reply': 'replied',
+              'win': 'won',
+              'no response': 'emailed'
+            };
+
             let added = 0;
-            for (let i = 1; i < lines.length; i++) {
+            for (let i = headerIdx + 1; i < lines.length; i++) {
               const cols = parseCsvLine(lines[i]);
               const obj = {};
-              headers.forEach((h, idx) => { obj[h] = cols[idx] ?? ''; });
-              const lead = normalizeLeadRecord({
-                ...obj,
-                isBestSix: obj.isBestSix === 'true',
-                owner: { value: obj.owner, unverified: obj.owner_unverified === 'true' },
-                email: { value: obj.email, unverified: obj.email_unverified === 'true' },
-                phone: { value: obj.phone, unverified: obj.phone_unverified === 'true' }
-              }, batchId);
-              lead.inPipeline = obj.inPipeline === 'true';
-              lead.status = obj.status || 'new';
-              lead.followUpDate = obj.followUpDate || '';
-              lead.dealValue = Number(obj.dealValue) || 0;
-              lead.isInspirationSaved = obj.isInspirationSaved === 'true' || lead.group === 'Inspiration';
-              state.leads.unshift(lead);
-              added++;
+              headers.forEach((h, idx) => { obj[h.trim()] = cols[idx] ?? ''; });
+
+              if (isGoogleSheetFormat) {
+                const biz = (obj['Business Name'] || '').trim();
+                if (!biz) continue;
+                const lead = normalizeLeadRecord({
+                  business: biz,
+                  city: obj['Industry'] || 'Newark, DE',
+                  industry: obj['Industry'] || '',
+                  website: obj['Website URL'] || '',
+                  gbpUrl: obj['Google Business Profile'] || '',
+                  group: obj['Website URL'] ? 'A' : 'B',
+                  improvements: obj['Notes / Audit URL'] || '',
+                  owner: { value: obj['Main POC Name'] || 'Owner', unverified: false },
+                  phone: { value: obj['Phone'] || '', unverified: false },
+                  email: { value: '', unverified: true }
+                }, batchId);
+                lead.inPipeline = true;
+                lead.status = reverseStatus[String(obj['Status'] || '').toLowerCase()] || 'new';
+                lead.notes = obj['Notes / Audit URL'] || '';
+                lead.syncedToSheet = true;
+                state.leads.unshift(lead);
+                added++;
+              } else {
+                const lead = normalizeLeadRecord({
+                  ...obj,
+                  isBestSix: obj.isBestSix === 'true',
+                  owner: { value: obj.owner, unverified: obj.owner_unverified === 'true' },
+                  email: { value: obj.email, unverified: obj.email_unverified === 'true' },
+                  phone: { value: obj.phone, unverified: obj.phone_unverified === 'true' }
+                }, batchId);
+                lead.inPipeline = obj.inPipeline === 'true';
+                lead.status = obj.status || 'new';
+                lead.followUpDate = obj.followUpDate || '';
+                lead.dealValue = Number(obj.dealValue) || 0;
+                lead.isInspirationSaved = obj.isInspirationSaved === 'true' || lead.group === 'Inspiration';
+                state.leads.unshift(lead);
+                added++;
+              }
             }
             saveState();
             renderAll();
@@ -1762,6 +1854,7 @@ Return ONLY a valid JSON array matching this exact schema (no markdown commentar
           {
             business: "S.H. Haughton Moving",
             city: "Elsmere, Delaware",
+            industry: "Moving & Storage Companies",
             website: "https://haughtonmoving.com",
             gbpUrl: "",
             socialUrl: "",
@@ -1781,6 +1874,7 @@ Return ONLY a valid JSON array matching this exact schema (no markdown commentar
           {
             business: "Duane's Hauling & Moving Service",
             city: "Elsmere, Delaware",
+            industry: "Moving & Storage Companies",
             website: "https://www.bbb.org/us/de/wilmington/profile/junk-removal/duanes-hauling-service-0251-7001077",
             gbpUrl: "",
             socialUrl: "",
@@ -1800,6 +1894,7 @@ Return ONLY a valid JSON array matching this exact schema (no markdown commentar
           {
             business: "G & G Movers",
             city: "Elsmere, Delaware",
+            industry: "Moving & Storage Companies",
             website: "https://gandgmovers.com/locations/elsmere/",
             gbpUrl: "",
             socialUrl: "",
@@ -1874,7 +1969,7 @@ Return ONLY a valid JSON array matching this exact schema (no markdown commentar
           if (leadFilter === 'Skip' && l.group !== 'Skip') return false;
 
           if (q) {
-            const hay = `${l.business} ${l.city} ${l.owner.value} ${l.strengths} ${l.improvements}`.toLowerCase();
+            const hay = `${l.business} ${l.city} ${l.industry} ${l.owner.value} ${l.strengths} ${l.improvements}`.toLowerCase();
             if (!hay.includes(q)) return false;
           }
           return true;
@@ -2091,6 +2186,7 @@ Return ONLY a valid JSON array matching this exact schema (no markdown commentar
                 <div class="flex-wrap mt-2">
                   ${l.website ? `<a class="link-pill" href="${escapeHtml(l.website)}" target="_blank" rel="noopener">Site ↗</a>` : ''}
                   <a class="link-pill" href="${escapeHtml(gbpUrl)}" target="_blank" rel="noopener">GBP ↗</a>
+                  ${l.syncedToSheet ? `<span class="badge badge-sheet">In Sheet ✓</span>` : ''}
                 </div>
               </td>
               <td>${groupBadgeHtml(l.group)}</td>
@@ -2129,18 +2225,14 @@ Return ONLY a valid JSON array matching this exact schema (no markdown commentar
         document.getElementById('setOfferLine').value = s.offerLine || '';
         document.getElementById('setSignature').value = s.signature || '';
         document.getElementById('setDailyTarget').value = s.dailyTarget || 5;
-        document.getElementById('setGithubToken').value = gistCreds.token || '';
-        document.getElementById('setGistId').value = gistCreds.gistId || '';
+        document.getElementById('setSheetWebhookUrl').value = s.sheetWebhookUrl || '';
+        document.getElementById('setSheetSecret').value = s.sheetSecret || 'delva-radar-2026';
 
         const guideCard = document.getElementById('quickGuideCard');
         if (s.hideGuide) guideCard.classList.add('hidden');
         else guideCard.classList.remove('hidden');
 
-        if (gistCreds.token && gistCreds.gistId) {
-          setSyncStatus('synced', 'Cloud Connected');
-        } else {
-          setSyncStatus('', 'Local Only');
-        }
+        updateHeaderSheetStatus();
       }
 
       // ---------- Right-Side Slide-Over Drawer ----------
@@ -2242,8 +2334,8 @@ Return ONLY a valid JSON array matching this exact schema (no markdown commentar
           </div>
 
           <div class="field">
-            <label>Notes</label>
-            <textarea class="textarea" id="drNotes" style="min-height: 75px;" placeholder="Call notes, redesign ideas, or objections...">${escapeHtml(lead.notes)}</textarea>
+            <label>Notes / Audit PDF URL</label>
+            <textarea class="textarea" id="drNotes" style="min-height: 75px;" placeholder="Call notes, redesign ideas, or Google Doc PDF audit link...">${escapeHtml(lead.notes)}</textarea>
           </div>
         `;
 
@@ -2335,12 +2427,22 @@ Return ONLY a valid JSON array matching this exact schema (no markdown commentar
               <input class="input" id="newCity" type="text" placeholder="e.g., Newark, DE" />
             </div>
             <div class="field">
+              <label>Industry</label>
+              <input class="input" id="newIndustry" type="text" placeholder="e.g., Auto Repair" />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field">
               <label>Group</label>
               <select class="select" id="newGroup">
                 <option value="A">A · Outdated Design</option>
                 <option value="B">B · Alive but Invisible</option>
                 <option value="Inspiration">Inspiration · Good Site</option>
               </select>
+            </div>
+            <div class="field">
+              <label>Estimated Deal Value ($)</label>
+              <input class="input" id="newDeal" type="number" placeholder="750" />
             </div>
           </div>
           <div class="field">
@@ -2361,19 +2463,13 @@ Return ONLY a valid JSON array matching this exact schema (no markdown commentar
               <input class="input" id="newOwner" type="text" placeholder="Owner" />
             </div>
             <div class="field">
-              <label>Estimated Deal Value ($)</label>
-              <input class="input" id="newDeal" type="number" placeholder="750" />
-            </div>
-          </div>
-          <div class="grid-2">
-            <div class="field">
-              <label>Email</label>
-              <input class="input" id="newEmail" type="email" />
-            </div>
-            <div class="field">
               <label>Phone</label>
               <input class="input" id="newPhone" type="text" />
             </div>
+          </div>
+          <div class="field">
+            <label>Email</label>
+            <input class="input" id="newEmail" type="email" />
           </div>
           <div class="field">
             <label>Strengths</label>
@@ -2401,6 +2497,7 @@ Return ONLY a valid JSON array matching this exact schema (no markdown commentar
           const newLead = normalizeLeadRecord({
             business: biz,
             city: document.getElementById('newCity').value.trim(),
+            industry: document.getElementById('newIndustry').value.trim(),
             website: document.getElementById('newWebsite').value.trim(),
             gbpUrl: document.getElementById('newGbp').value.trim(),
             socialUrl: document.getElementById('newSocial').value.trim(),
@@ -2428,11 +2525,11 @@ Return ONLY a valid JSON array matching this exact schema (no markdown commentar
 
       function openGuideDrawer() {
         document.getElementById('drawerTitle').textContent = 'LeadRadar Quick Guide';
-        document.getElementById('drawerSubtitle').textContent = 'Workflow & Backup Tips';
+        document.getElementById('drawerSubtitle').textContent = 'Workflow & Google Sheet Sync';
         document.getElementById('drawerBody').innerHTML = `
           <div class="card-subtle mb-3">
-            <div class="step-num">1. SETTINGS & LOCAL STORAGE</div>
-            <p class="text-sm">Fill in your outreach profile in <strong>Settings</strong> (or leave blank to keep placeholders). All leads save automatically to this browser, and you can export a CSV backup anytime.</p>
+            <div class="step-num">1. SETTINGS & GOOGLE SHEET</div>
+            <p class="text-sm">Fill in your outreach profile in <strong>Settings</strong> (or leave blank to keep placeholders). You can either link an Apps Script Web App URL or use the 9-column CSV export for zero-script spreadsheet updates.</p>
           </div>
           <div class="card-subtle mb-3">
             <div class="step-num">2. SCAN & IMPORT</div>
@@ -2443,8 +2540,8 @@ Return ONLY a valid JSON array matching this exact schema (no markdown commentar
             <p class="text-sm">Check the box inside any amber <strong>UNVERIFIED</strong> contact badge once confirmed. Use the <strong>☆ Inspire</strong> toggle to bookmark strong websites into your design inspiration filter.</p>
           </div>
           <div class="card-subtle">
-            <div class="step-num">4. PIPELINE & FOLLOW-UPS</div>
-            <p class="text-sm">Click any lead to edit its subject line and email opener in this drawer, copy them separately into Zoho Mail, and track follow-up dates (overdue dates highlight in red automatically).</p>
+            <div class="step-num">4. PIPELINE & PUSH TO SHEET</div>
+            <p class="text-sm">Move prospects to your <strong>Pipeline</strong>, copy subjects and openers into Zoho Mail, and click <strong>Export CSV for Google Sheet</strong> (or <strong>Push New to Google Sheet</strong>) to add rows to your tracker.</p>
           </div>
         `;
         document.getElementById('drawerFooter').innerHTML = `
@@ -2496,8 +2593,8 @@ Return ONLY a valid JSON array matching this exact schema (no markdown commentar
         renderSettingsView();
       });
 
-      document.getElementById('headerSyncBtn').addEventListener('click', () => {
-        if (gistCreds.token && gistCreds.gistId) pullFromGist(false);
+      document.getElementById('headerSheetStatus').addEventListener('click', () => {
+        if (state.settings.sheetWebhookUrl) pushNewPipelineLeadsToSheet();
         else switchView('settings');
       });
 
@@ -2609,6 +2706,10 @@ Return ONLY a valid JSON array matching this exact schema (no markdown commentar
 
       document.getElementById('pipeSearchInput').addEventListener('input', renderPipelineView);
 
+      document.getElementById('pushSheetBtn').addEventListener('click', pushNewPipelineLeadsToSheet);
+      document.getElementById('pushSheetSettingsBtn').addEventListener('click', pushNewPipelineLeadsToSheet);
+      document.getElementById('pullSheetBtn').addEventListener('click', pullLeadsFromSheet);
+
       document.getElementById('logSentTodayBtn').addEventListener('click', () => {
         const t = todayISO();
         state.dailyLogs[t] = (state.dailyLogs[t] || 0) + 1;
@@ -2617,8 +2718,9 @@ Return ONLY a valid JSON array matching this exact schema (no markdown commentar
         showToast('Logged +1 email sent today!');
       });
 
-      document.getElementById('exportCsvBtn').addEventListener('click', exportCsv);
-      document.getElementById('exportCsvSettingsBtn').addEventListener('click', exportCsv);
+      document.getElementById('exportSheetCsvBtn').addEventListener('click', exportGoogleSheetCsv);
+      document.getElementById('exportSheetCsvSettingsBtn').addEventListener('click', exportGoogleSheetCsv);
+      document.getElementById('exportFullBackupBtn').addEventListener('click', exportFullCsvBackup);
 
       document.getElementById('pipelineContainer').addEventListener('click', e => {
         const openBtn = e.target.closest('[data-open-drawer]');
@@ -2683,33 +2785,26 @@ Return ONLY a valid JSON array matching this exact schema (no markdown commentar
         state.settings.offerLine = document.getElementById('setOfferLine').value;
         state.settings.signature = document.getElementById('setSignature').value;
         state.settings.dailyTarget = Number(document.getElementById('setDailyTarget').value) || 5;
-
-        gistCreds.token = document.getElementById('setGithubToken').value.trim();
-        gistCreds.gistId = document.getElementById('setGistId').value.trim();
-        saveGistCreds();
+        state.settings.sheetWebhookUrl = document.getElementById('setSheetWebhookUrl').value.trim();
+        state.settings.sheetSecret = document.getElementById('setSheetSecret').value.trim() || 'delva-radar-2026';
 
         saveState();
         renderAll();
         showToast('Settings saved.');
       });
 
-      document.getElementById('createGistBtn').addEventListener('click', createNewGist);
-      document.getElementById('pushGistBtn').addEventListener('click', () => {
-        gistCreds.token = document.getElementById('setGithubToken').value.trim();
-        gistCreds.gistId = document.getElementById('setGistId').value.trim();
-        saveGistCreds();
-        pushToGist(false);
-      });
-      document.getElementById('pullGistBtn').addEventListener('click', () => {
-        gistCreds.token = document.getElementById('setGithubToken').value.trim();
-        gistCreds.gistId = document.getElementById('setGistId').value.trim();
-        saveGistCreds();
-        pullFromGist(false);
+      document.getElementById('saveSheetSettingsBtn').addEventListener('click', () => {
+        state.settings.sheetWebhookUrl = document.getElementById('setSheetWebhookUrl').value.trim();
+        state.settings.sheetSecret = document.getElementById('setSheetSecret').value.trim() || 'delva-radar-2026';
+        saveState();
+        renderAll();
+        showToast('Google Sheet connection saved.');
       });
 
       document.getElementById('clearAllDataBtn').addEventListener('click', () => {
         if (confirm('Clear all leads, batches, and settings stored locally in this browser?')) {
           localStorage.removeItem(STORAGE_KEY);
+          localStorage.removeItem('leadradar_state_v2');
           state = structuredClone(defaultState);
           renderAll();
           showToast('Local data cleared.');
@@ -2723,9 +2818,6 @@ Return ONLY a valid JSON array matching this exact schema (no markdown commentar
       });
 
       renderAll();
-      if (gistCreds.token && gistCreds.gistId) {
-        pullFromGist(true);
-      }
     })();
   </script>
 </body>
