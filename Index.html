@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LeadRadar — Website Redesign & Inspiration Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    @layer reset, tokens, layout, components, utilities;
+
+    @layer reset {
+      *, *::before, *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html {
+        -webkit-text-size-adjust: 100%;
+        font-family: 'Lora', Georgia, serif;
+        background-color: var(--bg-canvas);
+        color: var(--ink-primary);
+        line-height: 1.55;
+      }
+      body {
+        min-height: 100vh;
+        overflow-x: hidden;
+      }
+      button, input, select, textarea {
+        font: inherit;
+        color: inherit;
+      }
+      button {
+        cursor: pointer;
+        border: none;
+        background: none;
+      }
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+    }
+
+    @layer tokens {
+      :root {
+        /* Copal & Calavera Palette */
+        --bg-canvas: #FAF6F0;
+        --bg-surface: #FFFFFF;
+        --bg-subtle: #F7F1E7;
+        --bg-muted: #EFE6D8;
+
+        --ink-primary: #211A16;
+        --ink-darkest: #181310;
+        --ink-secondary: #5C4E44;
+        --ink-muted: #847468;
+
+        --accent-copal: #D95B26;
+        --accent-copal-hover: #BF4B1B;
+        --accent-copal-soft: #FCECE4;
+
+        --accent-agave: #1F6E68;
+        --accent-agave-soft: #E3F1EF;
+
+        --accent-gold: #E09F3E;
+        --accent-gold-soft: #FDF3E1;
+
+        --accent-danger: #B93829;
+        --accent-danger-soft: #FBE9E7;
+
+        --border-sand: #E7DFD3;
+        --border-strong: #D3C6B4;
+
+        /* Typography */
+        --font-heading: 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
+        --font-body: 'Lora', Georgia, serif;
+
+        /* 4px / 8px Spacing Scale */
+        --sp-1: 4px;
+        --sp-2: 8px;
+        --sp-3: 12px;
+        --sp-4: 16px;
+        --sp-5: 20px;
+        --sp-6: 24px;
+        --sp-8: 32px;
+
+        --radius-sm: 6px;
+        --radius-md: 10px;
+        --radius-lg: 14px;
+        --radius-pill: 999px;
+
+        --shadow-sm: 0 1px 2px rgba(33, 26, 22, 0.05);
+        --shadow-md: 0 6px 20px rgba(33, 26, 22, 0.08);
+        --shadow-drawer: -8px 0 32px rgba(24, 19, 16, 0.14);
+      }
+    }
+
+    @layer layout {
+      .app-header {
+        position: sticky;
+        top: 0;
+        z-index: 30;
+        background: rgba(250, 246, 240, 0.92);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid var(--border-sand);
+        padding: var(--sp-3) var(--sp-4);
+      }
+      .header-inner {
+        max-width: 1280px;
+        margin: 0 auto;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--sp-3);
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: var(--sp-2);
+      }
+      .brand-mark {
+        width: 32px;
+        height: 32px;
+        border-radius: var(--radius-sm);
+        background: var(--accent-copal);
+        color: #FFFFFF;
+        font-family: var(--font-heading);
+        font-weight: 700;
+        font-size: 14px;
+        display: grid;
+        place-items: center;
+        letter-spacing: -0.02em;
+      }
+      .brand-title {
+        font-family: var(--font-heading);
+        font-weight: 700;
+        font-size: 16px;
+        color: var(--ink-darkest);
+        letter-spacing: -0.01em;
+      }
+      .nav-pills {
+        display: flex;
+        align-items: center;
+        gap: var(--sp-1);
+        background: var(--bg-subtle);
+        padding: var(--sp-1);
+        border-radius: var(--radius-pill);
+        border: 1px solid var(--border-sand);
+        overflow-x: auto;
+        max-width: 100%;
+      }
+      .nav-btn {
+        font-family: var(--font-heading);
+        font-size: 13px;
+        font-weight: 500;
+        padding: 6px 14px;
+        border-radius: var(--radius-pill);
+        color: var(--ink-secondary);
+        white-space: nowrap;
+        transition: all 0.15s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .nav-btn:hover {
+        color: var(--ink-darkest);
+      }
+      .nav-btn.active {
+        background: var(--ink-darkest);
+        color: #FFFFFF;
+        font-weight: 600;
+      }
+      .nav-count {
+        font-size: 11px;
+        padding: 1px 6px;
+        border-radius: var(--radius-pill);
+        background: rgba(255, 255, 255, 0.16);
+      }
+      .nav-btn:not(.active) .nav-count {
+        background: var(--bg-muted);
+        color: var(--ink-secondary);
+      }
+      .header-actions {
+        display: flex;
+        align-items: center;
+        gap: var(--sp-2);
+      }
+      .main-container {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: var(--sp-5) var(--sp-4) 72px;
+      }
+      .view-section {
+        display: none;
+      }
+      .view-section.active {
+        display: block
