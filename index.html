@@ -1481,9 +1481,11 @@ async function syncWithSupabase(silent = false) {
   try {
     const readHeaders = {
       'apikey': cfg.key,
-      'Authorization': `Bearer ${cfg.key}`,
       'x-radar-secret': cfg.secret
     };
+    if (!cfg.key.startsWith('sb_publishable_')) {
+      readHeaders['Authorization'] = `Bearer ${cfg.key}`;
+    }
 
     const [bRes, lRes] = await Promise.all([
       fetch(`${cfg.url}/rest/v1/batches?select=*`, { headers: readHeaders }),
@@ -1629,11 +1631,11 @@ async function runSyncHealthCheck() {
   }
   try {
     const res = await fetch(`${cfg.url}/rest/v1/leads?select=id,deleted_at`, {
-      headers: {
-        'apikey': cfg.key,
-        'Authorization': `Bearer ${cfg.key}`,
-        'x-radar-secret': cfg.secret
-      }
+      headers: (() => {
+        const h = { 'apikey': cfg.key, 'x-radar-secret': cfg.secret };
+        if (!cfg.key.startsWith('sb_publishable_')) h['Authorization'] = `Bearer ${cfg.key}`;
+        return h;
+      })()
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const rows = await res.json();
